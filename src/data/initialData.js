@@ -172,5 +172,113 @@ export const initialData = {
       streakDays: 4,
       totalWitheredStumpsThisMonth: 3
     }
-  }
+  },
+
+  // 7. Operations & Task Pipeline (Brainstorm -> Planned -> In Progress -> Complete)
+  tasks: [
+    {
+      id: "task-1",
+      title: "Problem Set 4: Dynamic Programming Matrix",
+      stage: "planned",
+      estMinutes: 90,
+      category: "Academic",
+      priority: "high",
+      dueDate: "Friday 11:59 PM",
+      completed: false,
+      completedAt: null,
+      linkedBlockId: "s-5",
+      notes: "Focus on optimal substructure and memoization table traversal."
+    },
+    {
+      id: "task-2",
+      title: "AWS Cert: Review VPC Peering & Security Groups",
+      stage: "planned",
+      estMinutes: 60,
+      category: "Certification",
+      priority: "high",
+      dueDate: "Sunday",
+      completed: false,
+      completedAt: null,
+      linkedBlockId: "s-7",
+      notes: "Cover cross-region VPC peering limits and route table associations."
+    },
+    {
+      id: "task-3",
+      title: "Research local SQLite WASM for offline budget persistence",
+      stage: "brainstorm",
+      estMinutes: 45,
+      category: "Project",
+      priority: "medium",
+      dueDate: null,
+      completed: false,
+      completedAt: null,
+      linkedBlockId: null,
+      notes: "Evaluate OPFS (Origin Private File System) vs indexedDB wrapper."
+    },
+    {
+      id: "task-4",
+      title: "Define ISO laundry symbol enum & wash batching rules",
+      stage: "brainstorm",
+      estMinutes: 30,
+      category: "Project",
+      priority: "low",
+      dueDate: null,
+      completed: false,
+      completedAt: null,
+      linkedBlockId: null,
+      notes: "ThreadKeeper project core schema."
+    },
+    {
+      id: "task-5",
+      title: "STAT 200: R-Studio Regression Analysis Prep",
+      stage: "brainstorm",
+      estMinutes: 60,
+      category: "Academic",
+      priority: "medium",
+      dueDate: "Sunday",
+      completed: false,
+      completedAt: null,
+      linkedBlockId: null,
+      notes: "Scatterplots and residual error analysis scripts."
+    },
+    {
+      id: "task-6",
+      title: "Full Daytime Employment Work Shift",
+      stage: "in_progress",
+      estMinutes: 480,
+      category: "Work",
+      priority: "high",
+      dueDate: "Today",
+      completed: false,
+      completedAt: null,
+      linkedBlockId: "s-3",
+      notes: "8 hours net focus with 1h protected lunch window."
+    },
+    {
+      id: "task-7",
+      title: "Morning Sunlight & Preparation Routine",
+      stage: "complete",
+      estMinutes: 30,
+      category: "Life",
+      priority: "medium",
+      dueDate: "Today 06:30 AM",
+      completed: true,
+      completedAt: "07:00 AM",
+      linkedBlockId: "s-1",
+      notes: "Circadian alignment routine executed."
+    },
+    {
+      id: "task-8",
+      title: "Restock pantry staples & whole bean roast",
+      stage: "complete",
+      estMinutes: 25,
+      category: "Life",
+      priority: "low",
+      dueDate: "Yesterday",
+      completed: true,
+      completedAt: "Yesterday 18:40",
+      linkedBlockId: null,
+      notes: "Coffee and oats replenished."
+    }
+  ]
 };

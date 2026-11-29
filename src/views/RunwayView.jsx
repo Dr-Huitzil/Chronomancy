@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { 
   Clock, Plus, PlusCircle, Bus, BookOpen, Footprints, Laptop, Award, 
   AlertOctagon, Sun, Coffee, Edit3, Trash2, Repeat, CheckCircle2,
-  Briefcase, Calendar, Utensils, ShieldCheck, Columns3, CalendarDays, LayoutList,
-  Zap, ArrowRight
+  Briefcase, Calendar, Utensils, ShieldCheck, Columns3, CalendarDays, LayoutList
 } from 'lucide-react';
 import { BlockModal } from '../components/BlockModal';
 import { WeeklyAnchorMatrix } from '../components/WeeklyAnchorMatrix';
@@ -35,42 +34,6 @@ export function RunwayView({
   const [editingBlock, setEditingBlock] = useState(null);
   const [activeItem, setActiveItem] = useState("s-3");
   const [showWeeklyMatrix, setShowWeeklyMatrix] = useState(false);
-
-  // Quick Inline Minute Logger state
-  const [quickTitle, setQuickTitle] = useState('');
-  const [quickDuration, setQuickDuration] = useState(30);
-  const [quickType, setQuickType] = useState('study');
-
-  const handleQuickLog = (e) => {
-    e.preventDefault();
-    if (!quickTitle.trim()) return;
-
-    const now = new Date();
-    const h = String(now.getHours()).padStart(2, '0');
-    const m = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
-
-    let cat = 'Academic';
-    if (quickType === 'work') cat = 'Work';
-    if (quickType === 'friction') cat = 'Commute';
-    if (quickType === 'routine') cat = 'Life';
-    if (quickType === 'project') cat = 'Project';
-    if (quickType === 'cert') cat = 'Certification';
-    if (quickType === 'leak') cat = 'Leak';
-
-    onSaveBlock({
-      id: `s-${Date.now()}`,
-      title: quickTitle.trim(),
-      time: `${h}:${m}`,
-      duration: Number(quickDuration),
-      type: quickType,
-      category: cat,
-      isRecurring: false,
-      hasBreak: false,
-      status: 'planned'
-    });
-
-    setQuickTitle('');
-  };
 
   // Day View Layout Mode: 'grid' (Google Calendar-style proportional) vs 'list' (compact card list)
   const [dayLayoutMode, setDayLayoutMode] = useState('grid');
@@ -247,123 +210,6 @@ export function RunwayView({
       {viewMode === 'day' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           
-          {/* Inline Rapid Minute Capture Strip */}
-          <form
-            onSubmit={handleQuickLog}
-            className="glass-panel"
-            style={{
-              padding: '12px 16px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              flexWrap: 'wrap',
-              border: '1px solid var(--border-light)'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--color-leaf-primary)', fontSize: '11px', fontWeight: '800', fontFamily: 'var(--font-mono)' }}>
-              <Zap size={14} />
-              <span>RAPID LOG:</span>
-            </div>
-
-            <input
-              type="text"
-              required
-              placeholder="What did you just do? (e.g. 20m reading, 45m lecture)..."
-              value={quickTitle}
-              onChange={(e) => setQuickTitle(e.target.value)}
-              style={{
-                flex: '1 1 200px',
-                padding: '7px 12px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-light)',
-                background: 'var(--bg-surface)',
-                color: 'var(--text-main)',
-                fontSize: '12px'
-              }}
-            />
-
-            <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-              <input
-                type="number"
-                min="1"
-                max="1440"
-                value={quickDuration}
-                onChange={(e) => setQuickDuration(Math.max(1, Number(e.target.value)))}
-                style={{
-                  width: '56px',
-                  padding: '7px 6px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--border-light)',
-                  background: 'var(--bg-surface)',
-                  color: 'var(--text-main)',
-                  fontSize: '12px',
-                  fontFamily: 'var(--font-mono)',
-                  textAlign: 'center'
-                }}
-              />
-              <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>mins</span>
-            </div>
-
-            <select
-              value={quickType}
-              onChange={(e) => setQuickType(e.target.value)}
-              style={{
-                padding: '7px 10px',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--border-light)',
-                background: 'var(--bg-surface)',
-                color: 'var(--text-main)',
-                fontSize: '12px'
-              }}
-            >
-              <option value="study">Study (INT)</option>
-              <option value="project">Build (DEX)</option>
-              <option value="cert">Cert (WIS)</option>
-              <option value="work">Work</option>
-              <option value="friction">Commute</option>
-              <option value="routine">Life</option>
-              <option value="leak">Leak</option>
-            </select>
-
-            <button
-              type="submit"
-              style={{
-                background: 'var(--color-leaf-primary)',
-                color: '#000',
-                padding: '7px 14px',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '11px',
-                fontWeight: '800',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px'
-              }}
-            >
-              <Plus size={13} strokeWidth={2.5} />
-              <span>Log Span</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={onNavigateToConstruct}
-              style={{
-                background: 'transparent',
-                border: '1px solid var(--border-light)',
-                color: 'var(--text-muted)',
-                padding: '7px 12px',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '11px',
-                fontWeight: '700',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px'
-              }}
-            >
-              <span>Full Studio</span>
-              <ArrowRight size={12} />
-            </button>
-          </form>
-
           {/* Day View Sub-Toolbar: Filter Tabs & Proportional Grid vs Compact List Switcher */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
             <div style={{ display: 'flex', gap: '4px', background: 'var(--color-leaf-light)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>

@@ -1,7 +1,7 @@
 // src/components/Navigation.jsx - Sidebar (Desktop) and Bottom Dock (Mobile)
 
 import React, { useState, useEffect } from 'react';
-import { Clock, Trees, Compass, Scale, Settings, Sun, Moon, Globe, AlertTriangle, CheckCircle2, BatteryCharging, Plus, PlusCircle } from 'lucide-react';
+import { Clock, Trees, Compass, Scale, Settings, Sun, Moon, Globe, AlertTriangle, CheckCircle2, BatteryCharging, Plus, PlusCircle, ListTodo } from 'lucide-react';
 import { getSolarDaylightProgress, calculateMoonPhase, getTimezoneInfo } from '../utils/solarLunarUtils';
 
 export function Navigation({
@@ -40,6 +40,7 @@ export function Navigation({
 
   const navItems = [
     { id: 'runway', label: 'The Runway', Icon: Clock, desc: '24h Tactical Schedule' },
+    { id: 'tasks', label: 'Tasks', Icon: ListTodo, desc: 'Lifecycle & Project Pipeline' },
     { id: 'construct', label: 'Construct', Icon: PlusCircle, desc: 'Minute-Level Time Logger' },
     { id: 'grove', label: 'The Grove', Icon: Trees, desc: 'Focus Garden & Grind Stats' },
     { id: 'horizons', label: 'Horizons', Icon: Compass, desc: 'Academic Syllabi & Certs' },

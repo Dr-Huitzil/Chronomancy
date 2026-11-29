@@ -9,11 +9,29 @@ import { GroveView } from './views/GroveView';
 import { HorizonsView } from './views/HorizonsView';
 import { AuditView } from './views/AuditView';
 import { SettingsView } from './views/SettingsView';
+import { TasksView } from './views/TasksView';
 
 export default function App() {
-  const [data, setData] = useState(initialData);
-  const [currentView, setCurrentView] = useState('runway'); // 'runway', 'grove', 'horizons', 'audit', 'settings'
+  const [data, setData] = useState(() => {
+    const saved = localStorage.getItem('chronomancy_data');
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (!parsed.tasks) parsed.tasks = initialData.tasks;
+        return parsed;
+      } catch (e) {
+        console.error("Failed to parse saved chronomancy data", e);
+      }
+    }
+    return initialData;
+  });
+  const [currentView, setCurrentView] = useState('runway'); // 'runway', 'tasks', 'construct', 'grove', 'horizons', 'audit', 'settings'
   const [isMobile, setIsMobile] = useState(false);
+
+  // Sync data to localStorage
+  useEffect(() => {
+    localStorage.setItem('chronomancy_data', JSON.stringify(data));
+  }, [data]);
   
   // Theme state: defaults to 'dark' for OLED void display
   const [theme, setTheme] = useState(() => {
@@ -73,10 +91,27 @@ export default function App() {
         }
       }
 
+      // 3. Synchronize linked task status if block was marked completed
+      let updatedTasks = prev.tasks;
+      if (savedBlock.status === 'completed' && prev.tasks) {
+        updatedTasks = prev.tasks.map(t => {
+          if (t.linkedBlockId === savedBlock.id || t.id === savedBlock.originTaskId) {
+            return {
+              ...t,
+              stage: 'complete',
+              completed: true,
+              completedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+          }
+          return t;
+        });
+      }
+
       return {
         ...prev,
         runwaySchedule: updatedSchedule,
-        recurringAnchors: updatedAnchors
+        recurringAnchors: updatedAnchors,
+        tasks: updatedTasks
       };
     });
   };
@@ -189,6 +224,87 @@ export default function App() {
     }));
   };
 
+  // Task Pipeline Handlers
+  const handleCreateTask = (newTask) => {
+    setData(prev => ({
+      ...prev,
+      tasks: [newTask, ...(prev.tasks || [])]
+    }));
+  };
+
+  const handleUpdateTask = (updatedTask) => {
+    setData(prev => ({
+      ...prev,
+      tasks: (prev.tasks || []).map(t => t.id === updatedTask.id ? updatedTask : t)
+    }));
+  };
+
+  const handleDeleteTask = (taskId) => {
+    setData(prev => ({
+      ...prev,
+      tasks: (prev.tasks || []).filter(t => t.id !== taskId)
+    }));
+  };
+
+  const handleAdvanceTaskStage = (taskId, newStage) => {
+    setData(prev => ({
+      ...prev,
+      tasks: (prev.tasks || []).map(t => {
+        if (t.id === taskId) {
+          const isComplete = newStage === 'complete';
+          return {
+            ...t,
+            stage: newStage,
+            completed: isComplete,
+            completedAt: isComplete ? new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null
+          };
+        }
+        return t;
+      })
+    }));
+  };
+
+  const handleWeaveTaskToRunway = (task) => {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(Math.floor(now.getMinutes() / 5) * 5).padStart(2, '0');
+    const defaultTime = `${h}:${m}`;
+
+    const newBlockId = `s-${Date.now()}`;
+    const blockDuration = task.estMinutes || 30;
+
+    let type = 'study';
+    if (task.category === 'Work') type = 'work';
+    else if (task.category === 'Certification') type = 'cert';
+    else if (task.category === 'Project') type = 'project';
+    else if (task.category === 'Life') type = 'routine';
+
+    const newBlock = {
+      id: newBlockId,
+      title: task.title,
+      time: defaultTime,
+      duration: blockDuration,
+      type: type,
+      category: task.category || 'Academic',
+      isRecurring: false,
+      hasBreak: false,
+      status: 'planned',
+      originTaskId: task.id
+    };
+
+    setData(prev => ({
+      ...prev,
+      runwaySchedule: [...prev.runwaySchedule, newBlock],
+      tasks: (prev.tasks || []).map(t => t.id === task.id ? {
+        ...t,
+        stage: 'in_progress',
+        linkedBlockId: newBlockId
+      } : t)
+    }));
+
+    setCurrentView('runway');
+  };
+
   const handleExportData = () => {
     const jsonStr = JSON.stringify(data, null, 2);
     const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -245,6 +361,20 @@ export default function App() {
             onApplyAnchors={handleApplyAnchors}
             onNavigateToConstruct={() => setCurrentView('construct')}
             onRebalanceLeak={() => handleResolveOverdraft("Rebalanced from free margin")}
+          />
+        )}
+
+        {currentView === 'tasks' && (
+          <TasksView
+            tasks={data.tasks || []}
+            schedule={data.runwaySchedule}
+            timeFormat={timeFormat}
+            onCreateTask={handleCreateTask}
+            onUpdateTask={handleUpdateTask}
+            onDeleteTask={handleDeleteTask}
+            onAdvanceStage={handleAdvanceTaskStage}
+            onWeaveToRunway={handleWeaveTaskToRunway}
+            onNavigateToRunway={() => setCurrentView('runway')}
           />
         )}
 
