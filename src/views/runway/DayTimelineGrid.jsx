@@ -11,6 +11,7 @@ import { getSolarDaylightProgress } from '../../utils/solarLunarUtils';
 export function DayTimelineGrid({
   schedule = [],
   timeFormat = '12h',
+  isMobile = false,
   onEditBlock,
   onDeleteBlock,
   onAddBlockAtTime,
@@ -159,30 +160,30 @@ export function DayTimelineGrid({
   });
 
   return (
-    <div className="glass-panel" style={{ padding: '20px', width: '100%', overflowX: 'auto' }}>
+    <div className="glass-panel section-panel" style={{ padding: isMobile ? '12px' : '20px', width: '100%', overflowX: isMobile ? 'hidden' : 'auto' }}>
       
       {/* Visual Subtitle Reminder */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '6px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Clock size={16} color="var(--color-leaf-primary)" />
-          <span style={{ fontSize: '13px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '0.02em' }}>
-            PROPORTIONAL DAY RUNWAY (TRUE TEMPORAL SCALE)
+          <Clock size={15} color="var(--color-leaf-primary)" />
+          <span style={{ fontSize: isMobile ? '11px' : '13px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '0.02em' }}>
+            {isMobile ? 'PROPORTIONAL DAY RUNWAY' : 'PROPORTIONAL DAY RUNWAY (TRUE TEMPORAL SCALE)'}
           </span>
         </div>
-        <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-          1 Hour = 72px • Click any empty calendar space to log a span
+        <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+          {isMobile ? 'Tap any slot to log • Tap block to edit' : '1 Hour = 72px • Click any empty calendar space to log a span'}
         </span>
       </div>
 
-      <div style={{ minWidth: '700px', position: 'relative' }}>
+      <div style={{ minWidth: isMobile ? '100%' : '700px', position: 'relative' }}>
         
         {/* Main Grid Container: Left Time Axis + Right Canvas */}
         <div style={{ display: 'flex', position: 'relative', height: `${totalGridHeight}px` }}>
           
           {/* 1. Left Time Ruler Axis */}
           <div style={{
-            width: '74px',
-            minWidth: '74px',
+            width: isMobile ? '52px' : '74px',
+            minWidth: isMobile ? '52px' : '74px',
             position: 'relative',
             borderRight: '1px solid var(--border-light)',
             userSelect: 'none'
@@ -197,12 +198,13 @@ export function DayTimelineGrid({
                   style={{
                     position: 'absolute',
                     top: `${hourTop}px`,
-                    right: '12px',
+                    right: isMobile ? '6px' : '12px',
                     transform: 'translateY(-50%)',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
+                    fontSize: isMobile ? '9px' : '11px',
                     fontWeight: '700',
-                    color: 'var(--text-muted)'
+                    color: 'var(--text-muted)',
+                    whiteSpace: 'nowrap'
                   }}
                 >
                   {formatDisplayTime(timeString, timeFormat)}
@@ -476,13 +478,13 @@ export function DayTimelineGrid({
                     position: 'absolute',
                     top: `${block.top}px`,
                     height: `${block.height}px`,
-                    left: `calc(${colLeft}% + 6px)`,
-                    width: `calc(${colWidth}% - 12px)`,
+                    left: `calc(${colLeft}% + ${isMobile ? '4px' : '6px'})`,
+                    width: `calc(${colWidth}% - ${isMobile ? '8px' : '12px'})`,
                     background: theme.bg,
                     border: `1px solid ${theme.border}`,
-                    borderLeft: `5px solid ${theme.border}`,
+                    borderLeft: `${isMobile ? '4px' : '5px'} solid ${theme.border}`,
                     borderRadius: 'var(--radius-sm)',
-                    padding: isCompact ? '4px 10px' : '10px 14px',
+                    padding: isCompact ? '3px 8px' : isMobile ? '6px 9px' : '10px 14px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
@@ -603,14 +605,16 @@ export function DayTimelineGrid({
                       }}
                       title={`${block.breakTitle || 'Midday Lunch'} (${block.breakDuration}m)`}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Utensils size={13} color="var(--color-leaf-primary)" />
-                        <span style={{ fontSize: '11px', fontWeight: '800', color: 'var(--color-leaf-primary)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }}>
+                        <Utensils size={12} color="var(--color-leaf-primary)" style={{ flexShrink: 0 }} />
+                        <span style={{ fontSize: isMobile ? '10px' : '11px', fontWeight: '800', color: 'var(--color-leaf-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {block.breakTitle || 'Protected Lunch Hour'}
                         </span>
-                        <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                          ({formatDisplayTime(block.breakStart, timeFormat)})
-                        </span>
+                        {!isMobile && (
+                          <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                            ({formatDisplayTime(block.breakStart, timeFormat)})
+                          </span>
+                        )}
                       </div>
 
                       <span style={{
@@ -620,9 +624,10 @@ export function DayTimelineGrid({
                         color: '#000',
                         background: 'var(--color-leaf-primary)',
                         padding: '1px 5px',
-                        borderRadius: '3px'
+                        borderRadius: '3px',
+                        flexShrink: 0
                       }}>
-                        {block.breakDuration}M DEDUCTION
+                        {isMobile ? `-${block.breakDuration}M` : `${block.breakDuration}M DEDUCTION`}
                       </span>
                     </div>
                   )}

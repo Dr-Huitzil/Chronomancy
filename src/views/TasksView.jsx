@@ -3,25 +3,30 @@
 import React, { useState } from 'react';
 import { 
   ListTodo, Columns3, List, Plus, ArrowRight, ArrowLeft, CheckCircle2, 
-  Circle, Clock, Calendar, Tag, Trash2, Edit3, Search, Filter, 
-  Sparkles, Layers, ChevronRight, Zap, Check, ShieldCheck,
-  BookOpen, Award, Laptop, Briefcase, Coffee
+  Circle, Clock, Trash2, Edit3, Search, Zap, Check, Compass,
+  BookOpen, Award, Laptop, Briefcase, Coffee, GraduationCap
 } from 'lucide-react';
-import { formatDisplayTime } from '../utils/timeUtils';
 
 export function TasksView({
   tasks = [],
   schedule = [],
+  academics = [],
+  certifications = [],
+  chillingProjects = [],
   timeFormat = '12h',
+  isMobile = false,
   onCreateTask,
   onUpdateTask,
   onDeleteTask,
   onAdvanceStage,
   onWeaveToRunway,
+  onScheduleAssignment,
   onNavigateToRunway
 }) {
-  const [viewMode, setViewMode] = useState('board'); // 'board' | 'list'
+  const [viewMode, setViewMode] = useState('board'); // 'board' | 'list' | 'horizons'
+  const [mobileStage, setMobileStage] = useState('planned');
   const [filterCategory, setFilterCategory] = useState('all');
+  const [partnerFilter, setPartnerFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
@@ -141,6 +146,47 @@ export function TasksView({
   const plannedMinutes = tasks.filter(t => t.stage === 'planned').reduce((acc, t) => acc + (t.estMinutes || 0), 0);
   const completedCount = tasks.filter(t => t.stage === 'complete' || t.completed).length;
 
+  const filteredCourses = academics.filter(course => {
+    if (partnerFilter === 'all') return true;
+    return course.owner === partnerFilter;
+  });
+
+  const handleQueueAssignmentAsTask = (course, assn) => {
+    onCreateTask({
+      id: `task-${Date.now()}`,
+      title: `${course.code}: ${assn.title}`,
+      stage: 'planned',
+      estMinutes: assn.estMinutes || 60,
+      category: 'Academic',
+      priority: 'high',
+      notes: `Due ${assn.dueDate} (${course.owner})`,
+      dueDate: assn.dueDate,
+      completed: false,
+      completedAt: null,
+      linkedBlockId: null
+    });
+    setViewMode('board');
+    setMobileStage('planned');
+  };
+
+  const handlePromoteProjectToTask = (proj) => {
+    onCreateTask({
+      id: `task-${Date.now()}`,
+      title: `${proj.name}: ${proj.nextAction}`,
+      stage: 'brainstorm',
+      estMinutes: 60,
+      category: 'Project',
+      priority: 'medium',
+      notes: `Promoted from Incubator (${proj.status})`,
+      dueDate: null,
+      completed: false,
+      completedAt: null,
+      linkedBlockId: null
+    });
+    setViewMode('board');
+    setMobileStage('brainstorm');
+  };
+
   const getCategoryIcon = (cat) => {
     switch (cat) {
       case 'Work': return <Briefcase size={12} />;
@@ -178,93 +224,122 @@ export function TasksView({
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1440px', margin: '0 auto' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '14px' : '20px', maxWidth: '1440px', margin: '0 auto' }}>
       
       {/* 1. Header HUD & Pipeline Metrics */}
-      <div className="glass-panel" style={{ padding: '20px 24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px', marginBottom: '18px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '16px' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
               <div style={{
                 background: 'rgba(46, 230, 168, 0.12)',
                 border: '1px solid var(--border-light)',
                 borderRadius: '8px',
-                padding: '8px',
+                padding: '7px',
                 color: 'var(--color-leaf-primary)'
               }}>
-                <ListTodo size={22} strokeWidth={2.5} />
+                <ListTodo size={isMobile ? 18 : 22} strokeWidth={2.5} />
               </div>
               <div>
-                <h1 style={{ fontSize: '20px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
-                  Project & Task Pipeline
+                <h1 style={{ fontSize: isMobile ? '17px' : '20px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '-0.02em', margin: 0 }}>
+                  Tasks & Horizons
                 </h1>
-                <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
-                  Horological Workflow: Brainstorm Stage ➔ Planned & Sized ➔ Runway Execution ➔ Verified Complete
-                </p>
+                {!isMobile && (
+                  <p style={{ fontSize: '11px', color: 'var(--text-muted)', margin: 0 }}>
+                    Task Pipeline (Brainstorm ➔ Planned ➔ Runway ➔ Complete), Academic Syllabi, Certs & Incubator
+                  </p>
+                )}
               </div>
             </div>
           </div>
 
           {/* Action & View Toggles */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto', justifyContent: 'space-between' }}>
             <div style={{
               display: 'flex',
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-strong)',
               borderRadius: 'var(--radius-sm)',
-              padding: '2px'
+              padding: '2px',
+              flex: isMobile ? 1 : 'initial'
             }}>
               <button
                 onClick={() => setViewMode('board')}
                 style={{
+                  flex: isMobile ? 1 : 'initial',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  justifyContent: 'center',
+                  gap: '5px',
                   background: viewMode === 'board' ? 'var(--bg-surface-elevated)' : 'transparent',
                   border: 'none',
                   color: viewMode === 'board' ? 'var(--color-leaf-primary)' : 'var(--text-muted)',
                   borderRadius: '4px',
-                  padding: '6px 12px',
+                  padding: '7px 10px',
                   fontSize: '11px',
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}
               >
                 <Columns3 size={13} />
-                <span>Board View</span>
+                <span>Board</span>
               </button>
               <button
                 onClick={() => setViewMode('list')}
                 style={{
+                  flex: isMobile ? 1 : 'initial',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  justifyContent: 'center',
+                  gap: '5px',
                   background: viewMode === 'list' ? 'var(--bg-surface-elevated)' : 'transparent',
                   border: 'none',
                   color: viewMode === 'list' ? 'var(--color-leaf-primary)' : 'var(--text-muted)',
                   borderRadius: '4px',
-                  padding: '6px 12px',
+                  padding: '7px 10px',
                   fontSize: '11px',
                   fontWeight: '700',
                   cursor: 'pointer'
                 }}
               >
                 <List size={13} />
-                <span>List View</span>
+                <span>List</span>
+              </button>
+              <button
+                onClick={() => setViewMode('horizons')}
+                style={{
+                  flex: isMobile ? 1 : 'initial',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px',
+                  background: viewMode === 'horizons' ? 'var(--bg-surface-elevated)' : 'transparent',
+                  border: 'none',
+                  color: viewMode === 'horizons' ? 'var(--color-leaf-primary)' : 'var(--text-muted)',
+                  borderRadius: '4px',
+                  padding: '7px 10px',
+                  fontSize: '11px',
+                  fontWeight: '700',
+                  cursor: 'pointer'
+                }}
+              >
+                <Compass size={13} />
+                <span>Horizons</span>
               </button>
             </div>
 
             <button
-              onClick={() => openCreateModal('brainstorm')}
+              onClick={() => openCreateModal(isMobile && viewMode === 'board' ? mobileStage : 'brainstorm')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '6px',
                 background: 'var(--color-leaf-primary)',
                 border: 'none',
                 color: '#000000',
                 borderRadius: 'var(--radius-sm)',
-                padding: '7px 14px',
+                padding: '8px 12px',
                 fontSize: '11px',
                 fontWeight: '800',
                 cursor: 'pointer',
@@ -272,19 +347,20 @@ export function TasksView({
               }}
             >
               <Plus size={14} strokeWidth={3} />
-              <span>+ NEW TASK</span>
+              <span>{isMobile ? 'TASK' : 'NEW TASK'}</span>
             </button>
           </div>
         </div>
 
-        {/* Pipeline Metrics Counters */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-          gap: '12px',
-          borderTop: '1px solid var(--border-light)',
-          paddingTop: '14px'
-        }}>
+        {/* Pipeline Metrics Counters (Shown in Pipeline Modes) */}
+        {viewMode !== 'horizons' && (
+        <div
+          className="grid-metrics"
+          style={{
+            borderTop: '1px solid var(--border-light)',
+            paddingTop: '12px'
+          }}
+        >
           <div style={{ display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase' }}>
               Total In Pipeline
@@ -321,12 +397,14 @@ export function TasksView({
             </span>
           </div>
         </div>
+        )}
       </div>
 
-      {/* 2. Filter & Search Controls */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      {/* 2. Filter & Search Controls (Pipeline Modes) */}
+      {viewMode !== 'horizons' && (
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         {/* Category Pills */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="scroll-tabs" style={{ width: isMobile ? '100%' : 'auto' }}>
           {['all', 'Academic', 'Certification', 'Project', 'Work', 'Life'].map(cat => (
             <button
               key={cat}
@@ -335,14 +413,14 @@ export function TasksView({
                 background: filterCategory === cat ? 'var(--color-leaf-light)' : 'var(--bg-surface)',
                 border: `1px solid ${filterCategory === cat ? 'var(--color-leaf-primary)' : 'var(--border-light)'}`,
                 borderRadius: 'var(--radius-full)',
-                padding: '4px 12px',
+                padding: '6px 12px',
                 fontSize: '11px',
                 fontWeight: filterCategory === cat ? '800' : '500',
                 color: filterCategory === cat ? 'var(--color-leaf-primary)' : 'var(--text-muted)',
                 cursor: 'pointer'
               }}
             >
-              {cat === 'all' ? 'All Categories' : cat}
+              {cat === 'all' ? 'All' : cat}
             </button>
           ))}
         </div>
@@ -355,10 +433,11 @@ export function TasksView({
           background: 'var(--bg-surface)',
           border: '1px solid var(--border-light)',
           borderRadius: 'var(--radius-sm)',
-          padding: '6px 10px',
-          minWidth: '220px'
+          padding: '8px 10px',
+          width: isMobile ? '100%' : 'auto',
+          minWidth: isMobile ? 0 : '220px'
         }}>
-          <Search size={13} color="var(--text-muted)" />
+          <Search size={14} color="var(--text-muted)" />
           <input
             type="text"
             placeholder="Search tasks & notes..."
@@ -369,24 +448,58 @@ export function TasksView({
               border: 'none',
               outline: 'none',
               color: 'var(--text-main)',
-              fontSize: '11px',
+              fontSize: '12px',
               width: '100%'
             }}
           />
         </div>
       </div>
+      )}
 
-      {/* 3. Board View (Kanban 4-Stage Columns) */}
+      {/* 3. Board View (Stage-Tab Single Column on Mobile, 4-Column Kanban on Desktop) */}
       {viewMode === 'board' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {isMobile && (
+            <div className="scroll-tabs" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-light)', padding: '4px', borderRadius: 'var(--radius-sm)' }}>
+              {stages.map(st => {
+                const count = filteredTasks.filter(t => t.stage === st.id).length;
+                const active = mobileStage === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setMobileStage(st.id)}
+                    style={{
+                      background: active ? 'var(--bg-surface-elevated)' : 'transparent',
+                      border: active ? `1px solid ${st.borderColor}` : '1px solid transparent',
+                      color: active ? st.color : 'var(--text-muted)',
+                      padding: '7px 10px',
+                      borderRadius: '6px',
+                      fontSize: '11px',
+                      fontWeight: '800',
+                      fontFamily: 'var(--font-mono)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}
+                  >
+                    <span>{st.label.split(' ')[0]}</span>
+                    <span style={{ opacity: 0.85 }}>({count})</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(4, minmax(280px, 1fr))',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(4, minmax(280px, 1fr))',
           gap: '16px',
-          overflowX: 'auto',
-          paddingBottom: '16px',
+          overflowX: isMobile ? 'visible' : 'auto',
+          paddingBottom: isMobile ? '0' : '16px',
           alignItems: 'start'
         }}>
-          {stages.map(stage => {
+          {stages.filter(stage => !isMobile || stage.id === mobileStage).map(stage => {
             const stageTasks = filteredTasks.filter(t => t.stage === stage.id);
             const totalStageMinutes = stageTasks.reduce((acc, t) => acc + (t.estMinutes || 0), 0);
 
@@ -402,7 +515,7 @@ export function TasksView({
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '12px',
-                  minHeight: '520px'
+                  minHeight: isMobile ? 'auto' : '520px'
                 }}
               >
                 {/* Column Header */}
@@ -665,10 +778,129 @@ export function TasksView({
             );
           })}
         </div>
+        </div>
       )}
 
-      {/* 4. List View (Linear / High-Density Table) */}
-      {viewMode === 'list' && (
+      {/* 4. List View (Stacked Mobile Cards on Phone, Table on Desktop) */}
+      {viewMode === 'list' && isMobile && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {filteredTasks.length === 0 ? (
+            <div className="glass-panel" style={{ padding: '28px', textAlign: 'center', color: 'var(--text-dim)', fontStyle: 'italic', fontSize: '12px' }}>
+              No matching tasks found.
+            </div>
+          ) : (
+            filteredTasks.map(task => {
+              const stageObj = stages.find(s => s.id === task.stage) || stages[0];
+              return (
+                <div
+                  key={task.id}
+                  className="glass-card"
+                  style={{
+                    padding: '12px 14px',
+                    borderLeft: `4px solid ${stageObj.color}`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
+                    <button
+                      onClick={() => onAdvanceStage(task.id, task.completed ? 'planned' : 'complete')}
+                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '2px 0 0 0', color: task.completed ? '#10b981' : 'var(--text-dim)', flexShrink: 0 }}
+                    >
+                      {task.completed ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                    </button>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{
+                        fontWeight: '700',
+                        fontSize: '13px',
+                        color: task.completed ? 'var(--text-muted)' : 'var(--text-main)',
+                        textDecoration: task.completed ? 'line-through' : 'none',
+                        lineHeight: 1.35
+                      }}>
+                        {task.title}
+                      </div>
+                      {task.notes && (
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '3px' }}>
+                          {task.notes}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                      <select
+                        value={task.stage}
+                        onChange={(e) => onAdvanceStage(task.id, e.target.value)}
+                        style={{
+                          background: 'var(--bg-surface)',
+                          border: `1px solid ${stageObj.borderColor}`,
+                          borderRadius: '4px',
+                          color: stageObj.color,
+                          fontSize: '10px',
+                          fontWeight: '700',
+                          padding: '4px 6px',
+                          fontFamily: 'var(--font-mono)'
+                        }}
+                      >
+                        <option value="brainstorm">1. Brainstorm</option>
+                        <option value="planned">2. Planned</option>
+                        <option value="in_progress">3. In Progress</option>
+                        <option value="complete">4. Complete</option>
+                      </select>
+                      {getPriorityBadge(task.priority)}
+                      <span style={{ fontSize: '10px', fontFamily: 'var(--font-mono)', fontWeight: '700', color: 'var(--text-main)' }}>
+                        {task.estMinutes}m
+                      </span>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      {task.stage === 'planned' && (
+                        <button
+                          onClick={() => onWeaveToRunway(task)}
+                          style={{
+                            background: 'var(--color-sun-light)',
+                            border: '1px solid var(--color-sun-amber)',
+                            color: 'var(--color-sun-warm)',
+                            borderRadius: '4px',
+                            padding: '5px 10px',
+                            fontSize: '10px',
+                            fontWeight: '700',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '3px',
+                            fontFamily: 'var(--font-mono)'
+                          }}
+                        >
+                          <Zap size={10} />
+                          <span>WEAVE</span>
+                        </button>
+                      )}
+                      <button
+                        onClick={() => openEditModal(task)}
+                        style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-light)', color: 'var(--text-muted)', padding: '6px', borderRadius: '4px', display: 'flex' }}
+                        title="Edit"
+                      >
+                        <Edit3 size={13} />
+                      </button>
+                      <button
+                        onClick={() => onDeleteTask(task.id)}
+                        style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-light)', color: 'var(--text-dim)', padding: '6px', borderRadius: '4px', display: 'flex' }}
+                        title="Delete"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {viewMode === 'list' && !isMobile && (
         <div className="glass-panel" style={{ padding: '0', overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '11px' }}>
             <thead>
@@ -826,29 +1058,213 @@ export function TasksView({
         </div>
       )}
 
+      {/* 4B. Horizons View (Syllabi, Certs & Incubator) */}
+      {viewMode === 'horizons' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? '14px' : '20px' }}>
+          {/* Partner Filter Pills */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+            <div className="scroll-tabs" style={{ background: 'var(--color-leaf-light)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
+              {['all', 'Huitzil', 'Partner'].map(filter => (
+                <button
+                  key={filter}
+                  type="button"
+                  onClick={() => setPartnerFilter(filter)}
+                  style={{
+                    background: partnerFilter === filter ? 'var(--color-leaf-primary)' : 'transparent',
+                    color: partnerFilter === filter ? '#000' : 'var(--text-main)',
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    fontSize: '11px',
+                    fontWeight: '800'
+                  }}
+                >
+                  {filter === 'all' ? 'All Commitments' : filter}
+                </button>
+              ))}
+            </div>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+              {filteredCourses.length} Courses • {certifications.length} Certs • {chillingProjects.length} Incubator
+            </span>
+          </div>
+
+          {/* Academic Syllabi Section */}
+          <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <GraduationCap size={18} color="var(--color-leaf-primary)" />
+                ACADEMIC SYLLABI & WEEKLY ASSIGNMENTS
+              </h3>
+            </div>
+
+            <div className="grid-auto-cards">
+              {filteredCourses.map(course => (
+                <div key={course.id} className="glass-card" style={{ padding: '16px', borderLeft: `5px solid ${course.color}` }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                    <div>
+                      <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)' }}>
+                        {course.code}: {course.name}
+                      </h4>
+                      <p style={{ fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                        Primary: {course.owner}
+                      </p>
+                    </div>
+                    <span style={{ fontSize: '10px', padding: '3px 8px', borderRadius: '4px', background: 'var(--color-leaf-light)', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', fontWeight: '700' }}>
+                      Active Semester
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    {course.assignments.map(assn => (
+                      <div key={assn.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', padding: '10px', background: 'var(--bg-surface-elevated)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-light)' }}>
+                        <div>
+                          <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)' }}>
+                            {assn.title}
+                          </div>
+                          <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                            <span>Due: {assn.dueDate}</span>
+                            <span>•</span>
+                            <span>Est: {assn.estMinutes}m ({assn.loggedMinutes}m logged)</span>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '6px' }}>
+                          <button
+                            type="button"
+                            onClick={() => handleQueueAssignmentAsTask(course, assn)}
+                            style={{
+                              background: 'var(--bg-surface)',
+                              border: '1px solid var(--border-strong)',
+                              color: 'var(--text-main)',
+                              padding: '5px 9px',
+                              borderRadius: '4px',
+                              fontSize: '10px',
+                              fontWeight: '700'
+                            }}
+                          >
+                            + Task
+                          </button>
+                          {onScheduleAssignment && (
+                            <button
+                              type="button"
+                              onClick={() => onScheduleAssignment(assn)}
+                              style={{
+                                background: 'var(--color-leaf-light)',
+                                border: '1px solid var(--color-leaf-border)',
+                                color: 'var(--color-leaf-primary)',
+                                padding: '5px 10px',
+                                borderRadius: '4px',
+                                fontSize: '10px',
+                                fontWeight: '800'
+                              }}
+                            >
+                              Schedule
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Certifications Long-Term Pace */}
+          <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Award size={18} color="var(--color-sun-amber)" />
+              CERTIFICATION HORIZONS & VELOCITY
+            </h3>
+
+            <div className="grid-auto-cards">
+              {certifications.map(cert => {
+                const pct = Math.round((cert.loggedHours / cert.totalRequiredHours) * 100);
+                return (
+                  <div key={cert.id} className="glass-card" style={{ padding: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                      <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)' }}>
+                        {cert.title}
+                      </span>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: '800', color: 'var(--color-sun-warm)' }}>
+                        {pct}% Complete
+                      </span>
+                    </div>
+
+                    <div className="solar-battery-bar" style={{ height: '8px', marginBottom: '10px' }}>
+                      <div className="solar-battery-fill" style={{ width: `${pct}%`, background: cert.color }} />
+                    </div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
+                      <span>Logged: {cert.loggedHours}h / {cert.totalRequiredHours}h</span>
+                      <span>Target Exam: {cert.targetExamDate}</span>
+                    </div>
+                    <div style={{ marginTop: '8px', fontSize: '11px', color: 'var(--color-sun-warm)', fontWeight: '700' }}>
+                      Required Weekly Pace: {cert.targetWeeklyHours} hours/week to hit target date
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Chilling Projects Incubator */}
+          <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Briefcase size={18} color="var(--color-transit-terracotta)" />
+              CHILLING PROJECTS (INCUBATOR ZONE)
+            </h3>
+
+            <div className="grid-auto-cards">
+              {chillingProjects.map(proj => (
+                <div key={proj.id} className="glass-card" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'space-between' }}>
+                  <div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px' }}>
+                      <span style={{ fontWeight: '800', fontSize: '13px' }}>{proj.name}</span>
+                      <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'var(--color-leaf-light)', color: 'var(--color-leaf-primary)', fontFamily: 'var(--font-mono)', fontWeight: '700' }}>
+                        {proj.status}
+                      </span>
+                    </div>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '11px', lineHeight: '1.4' }}>
+                      <strong style={{ color: 'var(--text-main)' }}>Next Physical Action:</strong> {proj.nextAction}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => handlePromoteProjectToTask(proj)}
+                    style={{
+                      alignSelf: 'flex-start',
+                      background: 'var(--bg-surface-elevated)',
+                      border: '1px solid var(--border-strong)',
+                      color: 'var(--text-main)',
+                      padding: '5px 10px',
+                      borderRadius: '4px',
+                      fontSize: '10px',
+                      fontWeight: '700'
+                    }}
+                  >
+                    + Send to Pipeline
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 5. Create / Edit Task Modal */}
       {isCreateModalOpen && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          background: 'rgba(0,0,0,0.85)',
-          backdropFilter: 'blur(8px)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1000,
-          padding: '16px'
-        }}>
-          <div className="glass-panel" style={{
-            width: '100%',
-            maxWidth: '460px',
-            padding: '24px',
-            border: '1px solid var(--border-strong)',
-            borderRadius: 'var(--radius-md)'
-          }}>
+        <div className="modal-backdrop" onClick={() => setIsCreateModalOpen(false)}>
+          <div
+            className="glass-panel modal-sheet"
+            style={{
+              maxWidth: '460px',
+              padding: '24px',
+              borderRadius: 'var(--radius-md)'
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="sheet-grab-handle" />
             <h2 style={{ fontSize: '16px', fontWeight: '800', color: 'var(--text-main)', marginBottom: '16px' }}>
               {editingTask ? 'Edit Task Record' : 'Capture New Task'}
             </h2>
@@ -928,7 +1344,7 @@ export function TasksView({
               </div>
 
               {/* Category & Minutes */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '12px' }}>
                 <div>
                   <label style={{ display: 'block', fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>
                     Category

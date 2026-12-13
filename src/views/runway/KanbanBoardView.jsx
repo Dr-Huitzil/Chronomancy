@@ -1,10 +1,11 @@
 // src/views/runway/KanbanBoardView.jsx - Project Management Kanban Board View (No Emojis)
 
-import React from 'react';
-import { Columns3, Plus, ArrowRight, CheckCircle2, Clock, Play, Briefcase, BookOpen, Laptop, Award } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Briefcase, BookOpen, Laptop, Award } from 'lucide-react';
 import { formatDisplayTime } from '../../utils/timeUtils';
 
-export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h', onEditBlock }) {
+export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h', isMobile = false, onEditBlock }) {
+  const [mobileLane, setMobileLane] = useState('planned');
   const plannedBlocks = schedule.filter(b => b.status === 'planned');
   const activeBlocks = schedule.filter(b => b.status === 'active');
   const completedBlocks = schedule.filter(b => b.status === 'completed');
@@ -16,11 +17,49 @@ export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h'
     return <BookOpen size={13} />;
   };
 
+  const lanes = [
+    { id: 'backlog', label: 'Backlog', count: chillingProjects.length },
+    { id: 'planned', label: 'Today', count: plannedBlocks.length },
+    { id: 'active', label: 'Active', count: activeBlocks.length },
+    { id: 'completed', label: 'Done', count: completedBlocks.length }
+  ];
+
+  const showLane = (id) => !isMobile || mobileLane === id;
+
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '14px', alignItems: 'start' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {isMobile && (
+        <div className="scroll-tabs" style={{ background: 'var(--bg-surface)', border: '1px solid var(--border-light)', padding: '4px', borderRadius: 'var(--radius-sm)' }}>
+          {lanes.map(lane => {
+            const active = mobileLane === lane.id;
+            return (
+              <button
+                key={lane.id}
+                type="button"
+                onClick={() => setMobileLane(lane.id)}
+                style={{
+                  flex: 1,
+                  background: active ? 'var(--color-leaf-primary)' : 'transparent',
+                  color: active ? '#000' : 'var(--text-main)',
+                  padding: '7px 10px',
+                  borderRadius: '6px',
+                  fontSize: '11px',
+                  fontWeight: '800',
+                  fontFamily: 'var(--font-mono)'
+                }}
+              >
+                {lane.label} ({lane.count})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+    <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fit, minmax(250px, 1fr))', gap: '14px', alignItems: 'start' }}>
       
       {/* 1. BACKLOG & INCUBATOR */}
-      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '440px' }}>
+      {showLane('backlog') && (
+      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: isMobile ? 'auto' : '440px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
           <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
             1. INCUBATOR & BACKLOG ({chillingProjects.length})
@@ -40,9 +79,11 @@ export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h'
           ))}
         </div>
       </div>
+      )}
 
       {/* 2. SCHEDULED TODAY */}
-      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '440px' }}>
+      {showLane('planned') && (
+      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: isMobile ? 'auto' : '440px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
           <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--color-sun-warm)', fontFamily: 'var(--font-mono)' }}>
             2. SCHEDULED TODAY ({plannedBlocks.length})
@@ -71,9 +112,11 @@ export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h'
           ))}
         </div>
       </div>
+      )}
 
       {/* 3. ACTIVE FOCUS FLOW */}
-      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '440px', border: '1px solid var(--color-leaf-primary)' }}>
+      {showLane('active') && (
+      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: isMobile ? 'auto' : '440px', border: '1px solid var(--color-leaf-primary)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
           <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--color-leaf-primary)', fontFamily: 'var(--font-mono)' }}>
             3. ACTIVE IN FLOW ({activeBlocks.length})
@@ -104,9 +147,11 @@ export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h'
           )}
         </div>
       </div>
+      )}
 
       {/* 4. COMPLETED */}
-      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: '440px' }}>
+      {showLane('completed') && (
+      <div className="glass-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', minHeight: isMobile ? 'auto' : '440px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
           <span style={{ fontSize: '12px', fontWeight: '800', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
             4. COMPLETED ({completedBlocks.length})
@@ -128,7 +173,9 @@ export function KanbanBoardView({ schedule, chillingProjects, timeFormat = '12h'
           ))}
         </div>
       </div>
+      )}
 
+    </div>
     </div>
   );
 }

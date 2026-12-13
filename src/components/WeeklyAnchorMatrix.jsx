@@ -63,7 +63,7 @@ export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onApplyToToday
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             onClick={onAddAnchor}
             style={{
@@ -194,14 +194,16 @@ export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onApplyToToday
                 key={anchor.id}
                 className="glass-card"
                 style={{
-                  padding: '12px 16px',
+                  padding: '12px 14px',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: '10px',
                   borderLeft: `4px solid ${anchor.type === 'work' ? 'var(--color-sun-warm)' : anchor.type === 'friction' ? 'var(--color-transit-terracotta)' : 'var(--color-leaf-primary)'}`
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 210px' }}>
                   <div style={{
                     color: anchor.type === 'work' ? 'var(--color-sun-warm)' : anchor.type === 'friction' ? 'var(--color-transit-terracotta)' : 'var(--color-leaf-primary)',
                     background: 'var(--bg-surface-elevated)',

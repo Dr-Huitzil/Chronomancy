@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, GraduationCap, Award, Briefcase, Clock } from 'lucide-react';
 
-export function MonthCalendarView({ academics = [], certifications = [] }) {
+export function MonthCalendarView({ academics = [], certifications = [], isMobile = false }) {
   const [viewDate, setViewDate] = useState(new Date(2026, 10, 1)); // November 2026
+  const [selectedDay, setSelectedDay] = useState(22);
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -82,23 +83,28 @@ export function MonthCalendarView({ academics = [], certifications = [] }) {
   }
 
   return (
-    <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+    <div className="glass-panel section-panel" style={{ padding: isMobile ? '14px' : '20px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
       
       {/* Month Navigation Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
         <div>
-          <h3 style={{ fontSize: '18px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Calendar size={20} color="var(--color-leaf-primary)" />
+          <h3 style={{ fontSize: isMobile ? '16px' : '18px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Calendar size={isMobile ? 17 : 20} color="var(--color-leaf-primary)" />
             {monthNames[month].toUpperCase()} {year}
           </h3>
-          <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Monthly macro horizon: semester deadlines, exam countdowns & certification targets
-          </p>
+          {!isMobile && (
+            <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Monthly macro horizon: semester deadlines, exam countdowns & certification targets
+            </p>
+          )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <button
-            onClick={() => setViewDate(new Date(2026, 10, 1))}
+            onClick={() => {
+              setViewDate(new Date(2026, 10, 1));
+              setSelectedDay(22);
+            }}
             style={{
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-light)',
@@ -147,7 +153,125 @@ export function MonthCalendarView({ academics = [], certifications = [] }) {
         </div>
       </div>
 
-      {/* Overflow Scroll Wrapper for Small/Medium Screens */}
+      {/* Compact Fit-to-Screen Month + Selected Agenda on Mobile; 780px Grid on Desktop */}
+      {isMobile ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+            gap: '4px',
+            textAlign: 'center',
+            fontSize: '10px',
+            fontWeight: '800',
+            color: 'var(--text-muted)',
+            fontFamily: 'var(--font-mono)'
+          }}>
+            <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+          </div>
+
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(7, minmax(0, 1fr))',
+            gap: '4px'
+          }}>
+            {cells.map((cell, idx) => {
+              const { day, isCurrentMonth, isToday, events = [] } = cell;
+              const isSelected = isCurrentMonth && selectedDay === day;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={!isCurrentMonth}
+                  onClick={() => isCurrentMonth && setSelectedDay(day)}
+                  style={{
+                    minHeight: '44px',
+                    background: isSelected
+                      ? 'var(--color-leaf-light)'
+                      : isToday
+                      ? 'var(--bg-surface-elevated)'
+                      : isCurrentMonth
+                      ? 'var(--bg-surface)'
+                      : 'transparent',
+                    border: isSelected
+                      ? '1.5px solid var(--color-leaf-primary)'
+                      : isToday
+                      ? '1px solid var(--color-leaf-border)'
+                      : '1px solid var(--border-light)',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '4px 2px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    opacity: isCurrentMonth ? 1 : 0.28,
+                    cursor: isCurrentMonth ? 'pointer' : 'default'
+                  }}
+                >
+                  <span style={{
+                    fontSize: '12px',
+                    fontWeight: isToday || isSelected ? '800' : '600',
+                    fontFamily: 'var(--font-mono)',
+                    color: isToday || isSelected ? 'var(--color-leaf-primary)' : 'var(--text-main)'
+                  }}>
+                    {day}
+                  </span>
+
+                  <div style={{ display: 'flex', gap: '3px', minHeight: '6px', alignItems: 'center' }}>
+                    {events.slice(0, 3).map(ev => (
+                      <span
+                        key={ev.id}
+                        style={{
+                          width: '5px',
+                          height: '5px',
+                          borderRadius: '50%',
+                          background: ev.color
+                        }}
+                      />
+                    ))}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Day Agenda Card */}
+          <div className="glass-card" style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '12px', fontWeight: '800', fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
+                {monthNames[month].toUpperCase()} {selectedDay}, {year}
+              </span>
+              {selectedDay === 22 && month === 10 && year === 2026 && (
+                <span style={{ fontSize: '9px', background: 'var(--color-leaf-primary)', color: '#000', padding: '1px 6px', borderRadius: '3px', fontWeight: '800', fontFamily: 'var(--font-mono)' }}>
+                  TODAY
+                </span>
+              )}
+            </div>
+
+            {(eventsByDay[selectedDay] || []).length === 0 ? (
+              <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontStyle: 'italic' }}>
+                No milestone deadlines logged for this date.
+              </div>
+            ) : (
+              (eventsByDay[selectedDay] || []).map(ev => (
+                <div
+                  key={ev.id}
+                  style={{
+                    background: ev.bg || 'var(--color-leaf-light)',
+                    borderLeft: `3px solid ${ev.color}`,
+                    padding: '8px 10px',
+                    borderRadius: '4px',
+                    fontSize: '12px',
+                    fontWeight: '700',
+                    color: 'var(--text-main)'
+                  }}
+                >
+                  {ev.title}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      ) : (
       <div style={{ overflowX: 'auto', width: '100%', paddingBottom: '4px' }}>
         <div style={{ minWidth: '780px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           
@@ -251,6 +375,7 @@ export function MonthCalendarView({ academics = [], certifications = [] }) {
 
         </div>
       </div>
+      )}
 
     </div>
   );

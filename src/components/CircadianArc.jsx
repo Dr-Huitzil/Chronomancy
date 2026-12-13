@@ -64,11 +64,13 @@ export function CircadianArc({ timeFormat = '12h' }) {
     <div style={{
       display: 'flex',
       alignItems: 'center',
-      gap: '12px',
+      flexWrap: 'wrap',
+      gap: '10px',
       background: 'var(--bg-surface)',
       border: '1px solid var(--border-light)',
-      borderRadius: 'var(--radius-full)',
-      padding: '4px 14px'
+      borderRadius: 'var(--radius-md)',
+      padding: '6px 12px',
+      maxWidth: '100%'
     }}>
       {/* Celestial Icon & Horizon Curve */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

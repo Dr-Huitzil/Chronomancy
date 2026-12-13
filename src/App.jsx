@@ -6,7 +6,6 @@ import { Navigation } from './components/Navigation';
 import { RunwayView } from './views/RunwayView';
 import { ConstructView } from './views/ConstructView';
 import { GroveView } from './views/GroveView';
-import { HorizonsView } from './views/HorizonsView';
 import { AuditView } from './views/AuditView';
 import { SettingsView } from './views/SettingsView';
 import { TasksView } from './views/TasksView';
@@ -25,8 +24,9 @@ export default function App() {
     }
     return initialData;
   });
-  const [currentView, setCurrentView] = useState('runway'); // 'runway', 'tasks', 'construct', 'grove', 'horizons', 'audit', 'settings'
-  const [isMobile, setIsMobile] = useState(false);
+  const [currentView, setCurrentView] = useState('runway'); // 'runway', 'tasks', 'construct', 'grove', 'audit', 'settings'
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth < 1024 : false);
+  const [isPhone, setIsPhone] = useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
 
   // Sync data to localStorage
   useEffect(() => {
@@ -38,16 +38,26 @@ export default function App() {
     return localStorage.getItem('chronomancy_theme') || 'dark';
   });
 
+  // Accent palette state: defaults to 'moss' (Spectral Moss & Amber)
+  const [accent, setAccent] = useState(() => {
+    return localStorage.getItem('chronomancy_accent') || 'moss';
+  });
+
   // Time format state: defaults to '12h' (AM/PM) to reduce 24h confusion
   const [timeFormat, setTimeFormat] = useState(() => {
     return localStorage.getItem('chronomancy_time_format') || '12h';
   });
 
-  // Apply theme to document element
+  // Apply theme and accent palette to document element
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('chronomancy_theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-accent', accent);
+    localStorage.setItem('chronomancy_accent', accent);
+  }, [accent]);
 
   // Save time format to localStorage
   useEffect(() => {
@@ -62,6 +72,7 @@ export default function App() {
   useEffect(() => {
     const checkWidth = () => {
       setIsMobile(window.innerWidth < 1024);
+      setIsPhone(window.innerWidth < 768);
     };
     checkWidth();
     window.addEventListener('resize', checkWidth);
@@ -323,31 +334,28 @@ export default function App() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', minHeight: '100vh', background: 'var(--bg-canvas)' }}>
+    <div className="app-shell">
       
-      {/* Navigation (Sidebar on Desktop, Bottom Dock + Header on Mobile) */}
+      {/* Navigation (Sidebar on Desktop, Bottom Dock + Sticky Header + More Sheet on Mobile) */}
       <Navigation
         currentView={currentView}
         onNavigate={setCurrentView}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onSetTheme={setTheme}
+        accent={accent}
+        onSelectAccent={setAccent}
         data={data}
         isMobile={isMobile}
         timeFormat={timeFormat}
+        onToggleTimeFormat={setTimeFormat}
         onQuickAdd={() => {
           setCurrentView('construct');
         }}
       />
 
       {/* Main Content Area (Dedicated View Rendering) */}
-      <main
-        style={{
-          flex: 1,
-          padding: isMobile ? '0 12px 96px 12px' : '20px 32px',
-          overflowY: 'auto',
-          height: isMobile ? 'auto' : '100vh'
-        }}
-      >
+      <main className="app-main">
         {currentView === 'runway' && (
           <RunwayView
             schedule={data.runwaySchedule}
@@ -356,6 +364,7 @@ export default function App() {
             certifications={data.certifications}
             chillingProjects={data.chillingProjects}
             timeFormat={timeFormat}
+            isMobile={isPhone}
             onSaveBlock={handleSaveBlock}
             onDeleteBlock={handleDeleteBlock}
             onApplyAnchors={handleApplyAnchors}
@@ -368,12 +377,17 @@ export default function App() {
           <TasksView
             tasks={data.tasks || []}
             schedule={data.runwaySchedule}
+            academics={data.academics}
+            certifications={data.certifications}
+            chillingProjects={data.chillingProjects}
             timeFormat={timeFormat}
+            isMobile={isPhone}
             onCreateTask={handleCreateTask}
             onUpdateTask={handleUpdateTask}
             onDeleteTask={handleDeleteTask}
             onAdvanceStage={handleAdvanceTaskStage}
             onWeaveToRunway={handleWeaveTaskToRunway}
+            onScheduleAssignment={handleScheduleAssignment}
             onNavigateToRunway={() => setCurrentView('runway')}
           />
         )}
@@ -383,6 +397,7 @@ export default function App() {
             schedule={data.runwaySchedule}
             user={data.user}
             timeFormat={timeFormat}
+            isMobile={isPhone}
             onSaveBlock={handleSaveBlock}
             onNavigateToRunway={() => setCurrentView('runway')}
           />
@@ -391,15 +406,6 @@ export default function App() {
         {currentView === 'grove' && (
           <GroveView
             grove={data.grove}
-          />
-        )}
-
-        {currentView === 'horizons' && (
-          <HorizonsView
-            academics={data.academics}
-            certifications={data.certifications}
-            chillingProjects={data.chillingProjects}
-            onScheduleAssignment={handleScheduleAssignment}
           />
         )}
 

@@ -23,7 +23,7 @@ export function GroveView({ grove, onStartFocusSession }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1100px', margin: '0 auto', width: '100%' }}>
       
       {/* View Header Bar */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Trees size={22} color="var(--color-leaf-primary)" />
@@ -91,7 +91,7 @@ export function GroveView({ grove, onStartFocusSession }) {
           <div className="solar-battery-fill" style={{ width: '64%', background: 'linear-gradient(90deg, var(--color-sun-amber), var(--color-leaf-primary))' }} />
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginTop: '10px', fontSize: '11px', color: 'var(--text-muted)' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <ShieldAlert size={14} color="var(--color-leak-rust)" />
             Anti-Doomscroll Law: Abandoning this active session withers this plant into a permanent dead stump.
@@ -103,7 +103,7 @@ export function GroveView({ grove, onStartFocusSession }) {
       </div>
 
       {/* Two Column Grid: Today's Garden Plot & RPG Grind Attributes */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '20px' }}>
+      <div className="grid-auto-cards">
         
         {/* Today's Flora Plot */}
         <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>

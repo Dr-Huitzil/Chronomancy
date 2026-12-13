@@ -99,33 +99,18 @@ export function BlockModal({ isOpen, onClose, onSave, onDelete, initialBlock, ti
   };
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: 'var(--bg-overlay)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 2000,
-      padding: '16px'
-    }}>
-      <div className="glass-panel" style={{
-        width: '100%',
-        maxWidth: '560px',
-        maxHeight: '92vh',
-        overflowY: 'auto',
-        background: 'var(--bg-surface-elevated)',
-        padding: '24px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '16px',
-        border: '1px solid var(--border-strong)',
-        boxShadow: 'var(--shadow-md)'
-      }}>
+    <div className="modal-backdrop" onClick={onClose}>
+      <div
+        className="glass-panel modal-sheet"
+        style={{
+          padding: '24px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '16px'
+        }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="sheet-grab-handle" />
         
         {/* Modal Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -375,6 +360,8 @@ export function BlockModal({ isOpen, onClose, onSave, onDelete, initialBlock, ti
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: '6px',
                     fontFamily: 'var(--font-mono)'
                   }}>
                     <span style={{ color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -421,7 +408,7 @@ export function BlockModal({ isOpen, onClose, onSave, onDelete, initialBlock, ti
                         onClick={() => toggleDay(day)}
                         style={{
                           flex: 1,
-                          padding: '5px 0',
+                          padding: '8px 0',
                           borderRadius: '4px',
                           background: isSelected ? 'var(--color-leaf-primary)' : 'var(--bg-surface)',
                           color: isSelected ? '#000' : 'var(--text-muted)',

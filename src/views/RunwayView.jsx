@@ -22,6 +22,7 @@ export function RunwayView({
   certifications,
   chillingProjects,
   timeFormat = '12h',
+  isMobile = false,
   onSaveBlock,
   onDeleteBlock,
   onApplyAnchors,
@@ -87,24 +88,26 @@ export function RunwayView({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1100px', margin: '0 auto', width: '100%' }}>
       
       {/* View Header Bar */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Clock size={22} color="var(--color-leaf-primary)" />
+          <h2 style={{ fontSize: isMobile ? '17px' : '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Clock size={isMobile ? 18 : 22} color="var(--color-leaf-primary)" />
             THE WEAVE OF MORTALITY
           </h2>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Multi-view temporal execution: Day Runway, Week Grid, Month Horizon & Kanban Flow
-          </p>
+          {!isMobile && (
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Multi-view temporal execution: Day Runway, Week Grid, Month Horizon & Kanban Flow
+            </p>
+          )}
         </div>
 
-        {/* Real-time Astronomical Circadian & Lunar Arc HUD */}
-        <CircadianArc timeFormat={timeFormat} />
+        {/* Real-time Astronomical Circadian & Lunar Arc HUD (Desktop - mobile uses top bar/drawer) */}
+        {!isMobile && <CircadianArc timeFormat={timeFormat} />}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', width: isMobile ? '100%' : 'auto' }}>
           
           {/* Multi-View Mode Switcher (Google Calendar / PM style) */}
-          <div style={{ display: 'flex', gap: '3px', background: 'var(--bg-surface-elevated)', border: '1px solid var(--border-strong)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
+          <div className="mobile-full-width-tabs" style={{ display: 'flex', gap: '3px', background: 'var(--bg-surface-elevated)', border: '1px solid var(--border-strong)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
             {[
               { id: 'day', label: 'Day', Icon: Clock },
               { id: 'week', label: 'Week', Icon: Calendar },
@@ -120,7 +123,7 @@ export function RunwayView({
                   style={{
                     background: isSelected ? 'var(--color-leaf-primary)' : 'transparent',
                     color: isSelected ? '#000' : 'var(--text-main)',
-                    padding: '5px 10px',
+                    padding: isMobile ? '7px 8px' : '5px 10px',
                     borderRadius: '4px',
                     fontSize: '11px',
                     fontWeight: '800',
@@ -143,17 +146,19 @@ export function RunwayView({
               background: showWeeklyMatrix ? 'var(--color-leaf-primary)' : 'var(--bg-surface-elevated)',
               color: showWeeklyMatrix ? '#000' : 'var(--text-main)',
               border: '1px solid var(--border-strong)',
-              padding: '7px 12px',
+              padding: isMobile ? '8px 10px' : '7px 12px',
               borderRadius: 'var(--radius-sm)',
               fontSize: '11px',
               fontWeight: '800',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px'
+              justifyContent: 'center',
+              gap: '6px',
+              flex: isMobile ? 1 : 'initial'
             }}
           >
             <Repeat size={14} />
-            <span>ANCHOR TEMPLATES</span>
+            <span>{isMobile ? 'ANCHORS' : 'ANCHOR TEMPLATES'}</span>
           </button>
 
           {/* Construct Block Studio Button */}
@@ -162,17 +167,19 @@ export function RunwayView({
             style={{
               background: 'var(--color-leaf-primary)',
               color: '#000',
-              padding: '7px 16px',
+              padding: isMobile ? '8px 12px' : '7px 16px',
               borderRadius: 'var(--radius-sm)',
               fontSize: '12px',
               fontWeight: '800',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px'
+              justifyContent: 'center',
+              gap: '6px',
+              flex: isMobile ? 1 : 'initial'
             }}
           >
             <PlusCircle size={15} strokeWidth={2.5} />
-            Construct Block
+            <span>{isMobile ? 'New Block' : 'Construct Block'}</span>
           </button>
         </div>
       </div>
@@ -212,7 +219,7 @@ export function RunwayView({
           
           {/* Day View Sub-Toolbar: Filter Tabs & Proportional Grid vs Compact List Switcher */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <div style={{ display: 'flex', gap: '4px', background: 'var(--color-leaf-light)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
+            <div className="scroll-tabs" style={{ background: 'var(--color-leaf-light)', padding: '3px', borderRadius: 'var(--radius-sm)' }}>
               {[
                 { id: 'all', label: 'All Weaves' },
                 { id: 'focus', label: 'Study & Projects' },
@@ -226,7 +233,7 @@ export function RunwayView({
                   style={{
                     background: filterType === tab.id ? 'var(--color-leaf-primary)' : 'transparent',
                     color: filterType === tab.id ? '#000' : 'var(--text-main)',
-                    padding: '5px 12px',
+                    padding: '6px 12px',
                     borderRadius: '6px',
                     fontSize: '11px',
                     fontWeight: '700'
@@ -237,7 +244,7 @@ export function RunwayView({
               ))}
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: isMobile ? 'space-between' : 'flex-end', gap: '8px', width: isMobile ? '100%' : 'auto' }}>
               <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
                 {filteredSchedule.length} blocks woven
               </span>
@@ -250,7 +257,7 @@ export function RunwayView({
                   style={{
                     background: dayLayoutMode === 'grid' ? 'var(--color-leaf-primary)' : 'transparent',
                     color: dayLayoutMode === 'grid' ? '#000' : 'var(--text-muted)',
-                    padding: '4px 10px',
+                    padding: '5px 10px',
                     borderRadius: '3px',
                     fontSize: '11px',
                     fontWeight: '800',
@@ -260,7 +267,7 @@ export function RunwayView({
                   }}
                 >
                   <Clock size={12} strokeWidth={dayLayoutMode === 'grid' ? 2.5 : 2} />
-                  <span>Proportional Grid</span>
+                  <span>{isMobile ? 'Grid' : 'Proportional Grid'}</span>
                 </button>
 
                 <button
@@ -269,7 +276,7 @@ export function RunwayView({
                   style={{
                     background: dayLayoutMode === 'list' ? 'var(--color-leaf-primary)' : 'transparent',
                     color: dayLayoutMode === 'list' ? '#000' : 'var(--text-muted)',
-                    padding: '4px 10px',
+                    padding: '5px 10px',
                     borderRadius: '3px',
                     fontSize: '11px',
                     fontWeight: '800',
@@ -279,7 +286,7 @@ export function RunwayView({
                   }}
                 >
                   <LayoutList size={12} strokeWidth={dayLayoutMode === 'list' ? 2.5 : 2} />
-                  <span>Compact List</span>
+                  <span>{isMobile ? 'List' : 'Compact List'}</span>
                 </button>
               </div>
             </div>
@@ -290,6 +297,7 @@ export function RunwayView({
             <DayTimelineGrid
               schedule={filteredSchedule}
               timeFormat={timeFormat}
+              isMobile={isMobile}
               onEditBlock={handleOpenEdit}
               onDeleteBlock={onDeleteBlock}
               onAddBlockAtTime={handleAddAtTime}
@@ -333,7 +341,7 @@ export function RunwayView({
                     onClick={() => setActiveItem(block.id)}
                     className={isFriction ? "friction-node" : isLeak ? "leak-node" : "glass-card"}
                     style={{
-                      padding: '16px 20px',
+                      padding: isMobile ? '14px' : '16px 20px',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '12px',
@@ -343,8 +351,8 @@ export function RunwayView({
                       boxShadow: isActive ? 'var(--shadow-md)' : 'var(--shadow-sm)'
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 220px' }}>
                         <div style={{
                           color: badgeColor,
                           display: 'flex',
@@ -352,17 +360,18 @@ export function RunwayView({
                           justifyContent: 'center',
                           background: badgeBg,
                           padding: '8px',
-                          borderRadius: 'var(--radius-sm)'
+                          borderRadius: 'var(--radius-sm)',
+                          flexShrink: 0
                         }}>
                           {getBlockIcon(block)}
                         </div>
 
-                        <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '13px', fontWeight: '800', color: 'var(--text-muted)' }}>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', fontWeight: '800', color: 'var(--text-muted)' }}>
                               {formatDisplayTime(block.time, timeFormat)}
                             </span>
-                            <span style={{ fontSize: '15px', fontWeight: '800', color: isLeak ? 'var(--color-leak-rust)' : 'var(--text-main)' }}>
+                            <span style={{ fontSize: '14px', fontWeight: '800', color: isLeak ? 'var(--color-leak-rust)' : 'var(--text-main)' }}>
                               {block.title}
                             </span>
                             {hasBreak && (
@@ -468,17 +477,19 @@ export function RunwayView({
                     {/* Embedded Lunch / Break Visual Cutout */}
                     {hasBreak && (
                       <div style={{
-                        padding: '10px 14px',
+                        padding: '10px 12px',
                         background: 'var(--color-leaf-light)',
                         border: '1px dashed var(--color-leaf-border)',
                         borderRadius: 'var(--radius-sm)',
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '6px',
                         fontSize: '11px',
                         fontFamily: 'var(--font-mono)'
                       }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <Utensils size={14} color="var(--color-leaf-primary)" />
                           <span style={{ fontWeight: '700', color: 'var(--text-main)' }}>
                             Embedded Break: {block.breakTitle || 'Midday Lunch'} ({formatDisplayTime(block.breakStart, timeFormat)})
@@ -508,6 +519,7 @@ export function RunwayView({
           schedule={schedule}
           recurringAnchors={recurringAnchors}
           timeFormat={timeFormat}
+          isMobile={isMobile}
           onEditBlock={handleOpenEdit}
         />
       )}
@@ -517,6 +529,7 @@ export function RunwayView({
         <MonthCalendarView
           academics={academics}
           certifications={certifications}
+          isMobile={isMobile}
         />
       )}
 
@@ -526,6 +539,7 @@ export function RunwayView({
           schedule={schedule}
           chillingProjects={chillingProjects}
           timeFormat={timeFormat}
+          isMobile={isMobile}
           onEditBlock={handleOpenEdit}
         />
       )}

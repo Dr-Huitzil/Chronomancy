@@ -191,26 +191,15 @@ export function CircularClockPicker({
         </button>
       </div>
 
-      {/* Google-style Circular Clock Popover */}
+      {/* Google-style Circular Clock Popover (Centered overlay on mobile, dropdown on desktop) */}
       {isOpen && (
         <div
-          className="glass-panel"
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            left: '0',
-            zIndex: 3000,
-            background: 'var(--bg-surface-elevated)',
-            border: '1px solid var(--border-strong)',
-            borderRadius: 'var(--radius-md)',
-            boxShadow: 'var(--shadow-md)',
-            padding: '16px',
-            width: '264px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '12px'
-          }}
+          className="clock-popover-backdrop"
+          onClick={() => setIsOpen(false)}
+        >
+        <div
+          className="glass-panel clock-popover"
+          onClick={(e) => e.stopPropagation()}
         >
           {/* Editable Digital Header (Direct Numeric Typing Support) */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', paddingBottom: '8px', borderBottom: '1px solid var(--border-light)' }}>
@@ -475,6 +464,7 @@ export function CircularClockPicker({
             </button>
           </div>
 
+        </div>
         </div>
       )}
     </div>

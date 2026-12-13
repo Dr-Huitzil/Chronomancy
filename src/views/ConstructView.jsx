@@ -14,6 +14,7 @@ export function ConstructView({
   schedule = [],
   user = { dailyCapacityMinutes: 1440, sleepMinutesBudget: 480 },
   timeFormat = '12h',
+  isMobile = false,
   onSaveBlock,
   onNavigateToRunway
 }) {
@@ -230,7 +231,7 @@ export function ConstructView({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
       
       {/* Studio Header */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span style={{
@@ -246,25 +247,29 @@ export function ConstructView({
               MINUTE LOGGING ENGINE
             </span>
           </div>
-          <h2 style={{ fontSize: '22px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px', marginTop: '4px' }}>
-            <PlusCircle size={24} color="var(--color-leaf-primary)" />
+          <h2 style={{ fontSize: isMobile ? '17px' : '22px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
+            <PlusCircle size={isMobile ? 19 : 24} color="var(--color-leaf-primary)" />
             CONSTRUCT HOROLOGICAL SPAN
           </h2>
-          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
-            Account for every minute of your 1,440-minute day with precision clock dialing & live flow capture
-          </p>
+          {!isMobile && (
+            <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+              Account for every minute of your 1,440-minute day with precision clock dialing & live flow capture
+            </p>
+          )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', width: isMobile ? '100%' : 'auto' }}>
           {/* Day Margin Indicator */}
           <div style={{
             background: 'var(--bg-surface-elevated)',
             border: '1px solid var(--border-strong)',
-            padding: '8px 14px',
+            padding: '8px 12px',
             borderRadius: 'var(--radius-sm)',
             display: 'flex',
             alignItems: 'center',
-            gap: '10px'
+            justifyContent: 'space-between',
+            gap: '10px',
+            width: isMobile ? '100%' : 'auto'
           }}>
             <div>
               <div style={{ fontSize: '9px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>UNALLOCATED MARGIN</div>
@@ -324,24 +329,25 @@ export function ConstructView({
       )}
 
       {/* Capture Mode Tabs */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px' }}>
+      <div className="mobile-full-width-tabs" style={{ display: 'flex', gap: '8px', borderBottom: '1px solid var(--border-light)', paddingBottom: '10px' }}>
         <button
           onClick={() => setActiveTab('rapid')}
           style={{
             background: activeTab === 'rapid' ? 'var(--color-leaf-primary)' : 'var(--bg-surface)',
             color: activeTab === 'rapid' ? '#000' : 'var(--text-main)',
             border: '1px solid var(--border-strong)',
-            padding: '8px 18px',
+            padding: isMobile ? '8px 10px' : '8px 18px',
             borderRadius: 'var(--radius-sm)',
-            fontSize: '12px',
+            fontSize: isMobile ? '11px' : '12px',
             fontWeight: '800',
             display: 'flex',
             alignItems: 'center',
-            gap: '8px'
+            justifyContent: 'center',
+            gap: '6px'
           }}
         >
-          <Zap size={15} strokeWidth={2.5} />
-          <span>RAPID MINUTE LOGGER</span>
+          <Zap size={14} strokeWidth={2.5} />
+          <span>{isMobile ? 'RAPID LOGGER' : 'RAPID MINUTE LOGGER'}</span>
         </button>
 
         <button
@@ -350,17 +356,18 @@ export function ConstructView({
             background: activeTab === 'live' ? 'var(--color-leaf-primary)' : 'var(--bg-surface)',
             color: activeTab === 'live' ? '#000' : 'var(--text-main)',
             border: '1px solid var(--border-strong)',
-            padding: '8px 18px',
+            padding: isMobile ? '8px 10px' : '8px 18px',
             borderRadius: 'var(--radius-sm)',
-            fontSize: '12px',
+            fontSize: isMobile ? '11px' : '12px',
             fontWeight: '800',
             display: 'flex',
             alignItems: 'center',
-            gap: '8px'
+            justifyContent: 'center',
+            gap: '6px'
           }}
         >
-          <Play size={15} strokeWidth={2.5} />
-          <span>LIVE FOCUS CHRONOMETER</span>
+          <Play size={14} strokeWidth={2.5} />
+          <span>{isMobile ? 'CHRONOMETER' : 'LIVE FOCUS CHRONOMETER'}</span>
           {isTimerRunning && (
             <span style={{
               fontSize: '9px',
@@ -379,17 +386,17 @@ export function ConstructView({
 
       {/* TAB 1: RAPID MINUTE LOGGER */}
       {activeTab === 'rapid' && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 0.9fr)', gap: '20px' }}>
+        <div className="grid-construct">
           
           {/* Main Form Card */}
-          <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div className="glass-panel section-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             
             {/* Quick Activity Chips */}
             <div>
               <label style={{ fontSize: '10px', fontWeight: '800', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', display: 'block', marginBottom: '8px' }}>
                 FREQUENT / ONE-TAP ACTIVITY PRESETS
               </label>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div className={isMobile ? 'scroll-tabs' : ''} style={isMobile ? {} : { display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                 {quickChips.map(chip => {
                   const { icon: ChipIcon } = chip;
                   const isCurrent = title === chip.label;
@@ -847,9 +854,7 @@ export function ConstructView({
           </div>
 
           {/* Giant OLED Stopwatch Dial */}
-          <div style={{
-            width: '260px',
-            height: '260px',
+          <div className="chronometer-dial" style={{
             borderRadius: '50%',
             background: 'var(--bg-surface)',
             border: isTimerRunning ? '3px solid var(--color-leaf-primary)' : '2px solid var(--border-strong)',
@@ -860,7 +865,7 @@ export function ConstructView({
             justifyContent: 'center',
             transition: 'border-color 0.3s ease, box-shadow 0.3s ease'
           }}>
-            <div style={{ fontSize: '42px', fontWeight: '900', color: isTimerRunning ? 'var(--color-leaf-primary)' : 'var(--text-main)', fontFamily: 'var(--font-mono)', letterSpacing: '0.04em' }}>
+            <div style={{ fontSize: isMobile ? '34px' : '42px', fontWeight: '900', color: isTimerRunning ? 'var(--color-leaf-primary)' : 'var(--text-main)', fontFamily: 'var(--font-mono)', letterSpacing: '0.04em' }}>
               {String(Math.floor(timerSeconds / 3600)).padStart(2, '0')}:
               {String(Math.floor((timerSeconds % 3600) / 60)).padStart(2, '0')}:
               {String(timerSeconds % 60).padStart(2, '0')}
@@ -878,7 +883,7 @@ export function ConstructView({
           </div>
 
           {/* Controls */}
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center', width: isMobile ? '100%' : 'auto' }}>
             {!isTimerRunning ? (
               <button
                 type="button"

@@ -16,7 +16,7 @@ export function SettingsView({
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '800px', margin: '0 auto', width: '100%' }}>
       
       {/* View Header Bar */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Settings size={22} color="var(--color-leaf-primary)" />
@@ -32,13 +32,13 @@ export function SettingsView({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         
         {/* 1. Display & Horology Preferences */}
-        <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           <h3 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '0.04em' }}>
             HOROLOGICAL DISPLAY CONFIGURATION
           </h3>
 
           {/* OLED Void Mode Toggle */}
-          <div className="glass-card" style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="glass-card" style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
               <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)' }}>
                 Theme Atmosphere
@@ -70,7 +70,7 @@ export function SettingsView({
           </div>
 
           {/* 12-Hour vs 24-Hour Time Format Toggle */}
-          <div className="glass-card" style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="glass-card" style={{ padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div>
               <div style={{ fontWeight: '700', fontSize: '13px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Clock size={14} color="var(--color-leaf-primary)" />

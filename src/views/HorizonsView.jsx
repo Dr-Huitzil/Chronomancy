@@ -15,7 +15,7 @@ export function HorizonsView({ academics, certifications, chillingProjects, onSc
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1100px', margin: '0 auto', width: '100%' }}>
       
       {/* View Header Bar */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Compass size={22} color="var(--color-leaf-primary)" />
@@ -48,8 +48,8 @@ export function HorizonsView({ academics, certifications, chillingProjects, onSc
       </div>
 
       {/* 1. Academic Syllabi Section */}
-      <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
           <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <GraduationCap size={18} color="var(--color-leaf-primary)" />
             ACADEMIC SYLLABI & WEEKLY ASSIGNMENT PIPELINES
@@ -59,10 +59,10 @@ export function HorizonsView({ academics, certifications, chillingProjects, onSc
           </span>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '14px' }}>
+        <div className="grid-auto-cards">
           {filteredCourses.map(course => (
             <div key={course.id} className="glass-card" style={{ padding: '16px', borderLeft: `5px solid ${course.color}` }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                 <div>
                   <h4 style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)' }}>
                     {course.code}: {course.name}
@@ -78,7 +78,7 @@ export function HorizonsView({ academics, certifications, chillingProjects, onSc
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {course.assignments.map(assn => (
-                  <div key={assn.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px', background: 'var(--bg-surface-elevated)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-light)' }}>
+                  <div key={assn.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', padding: '10px', background: 'var(--bg-surface-elevated)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-light)' }}>
                     <div>
                       <div style={{ fontWeight: '700', fontSize: '12px', color: 'var(--text-main)' }}>
                         {assn.title}
@@ -112,13 +112,13 @@ export function HorizonsView({ academics, certifications, chillingProjects, onSc
       </div>
 
       {/* 2. Certifications Long-Term Pace */}
-      <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Award size={18} color="var(--color-sun-amber)" />
           CERTIFICATION HORIZONS & VELOCITY CALCULATOR
         </h3>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '14px' }}>
+        <div className="grid-auto-cards">
           {certifications.map(cert => {
             const pct = Math.round((cert.loggedHours / cert.totalRequiredHours) * 100);
             return (

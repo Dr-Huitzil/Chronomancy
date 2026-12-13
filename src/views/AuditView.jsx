@@ -19,7 +19,7 @@ export function AuditView({ schedule, user, onResolveOverdraft }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '1100px', margin: '0 auto', width: '100%' }}>
       
       {/* View Header Bar */}
-      <div className="glass-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
+      <div className="glass-panel view-header-panel" style={{ padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '14px' }}>
         <div>
           <h2 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Scale size={22} color="var(--color-leaf-primary)" />
@@ -32,10 +32,10 @@ export function AuditView({ schedule, user, onResolveOverdraft }) {
       </div>
 
       {/* Two Column Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '20px' }}>
+      <div className="grid-auto-cards">
         
         {/* Left Column: 1,440 Minute Conservation Ledger */}
-        <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--text-main)', letterSpacing: '0.04em' }}>
             ZERO-SUM CONSERVATION LAW (1,440 MINUTES)
           </h3>
@@ -113,7 +113,7 @@ export function AuditView({ schedule, user, onResolveOverdraft }) {
         </div>
 
         {/* Right Column: Compounding Leak Simulator */}
-        <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="glass-panel section-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <h3 style={{ fontSize: '15px', fontWeight: '800', color: 'var(--color-sun-warm)', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <TrendingDown size={18} color="var(--color-sun-warm)" />
             THE COMPOUNDING LEAK PRINCIPLE
