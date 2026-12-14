@@ -1,12 +1,22 @@
 // src/views/runway/WeekCalendarView.jsx - Google Calendar-style 7-Day Column Grid View (No Emojis)
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Briefcase, Bus, Coffee, BookOpen, Laptop, Award, AlertOctagon } from 'lucide-react';
 import { formatDisplayTime } from '../../utils/timeUtils';
+import { getWeekDates, getDateKey, getEffectiveScheduleForDate } from '../../utils/chronomancyEngine';
 
-export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h', isMobile = false, onEditBlock }) {
-  const daysOfWeek = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const [selectedDay, setSelectedDay] = useState('Wed');
+export function WeekCalendarView({
+  schedule = [],
+  schedulesByDate = {},
+  dismissedAnchorsByDate = {},
+  selectedDate = getDateKey(),
+  onSelectDate,
+  recurringAnchors = [],
+  timeFormat = '12h',
+  isMobile = false,
+  onEditBlock
+}) {
+  const weekDays = getWeekDates(selectedDate);
 
   const getBlockIcon = (block) => {
     if (block.type === 'work') return <Briefcase size={12} />;
@@ -18,19 +28,16 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
     return <BookOpen size={12} />;
   };
 
-  const getItemsForDay = (day) => {
-    // Collect recurring anchors active for this day
-    const dayAnchors = recurringAnchors.filter(a => a.days?.includes(day)).map(a => ({
-      ...a,
-      isAnchor: true
-    }));
-
-    // For today (e.g. Wednesday in demo), also merge one-off runway items
-    const isToday = day === 'Wed';
-    const daySchedule = isToday ? schedule : [];
-
-    const combined = [...dayAnchors, ...daySchedule.filter(s => !dayAnchors.some(a => a.title.toLowerCase() === s.title.toLowerCase()))];
-    return combined.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  const getItemsForDay = (dayInfo) => {
+    if (dayInfo.dateKey === selectedDate && schedule.length > 0) {
+      return schedule;
+    }
+    return getEffectiveScheduleForDate(
+      dayInfo.dateKey,
+      schedulesByDate,
+      recurringAnchors,
+      dismissedAnchorsByDate
+    );
   };
 
   const getBlockColors = (type) => {
@@ -41,33 +48,33 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
   };
 
   if (isMobile) {
-    const activeItems = getItemsForDay(selectedDay);
+    const activeDayInfo = weekDays.find(d => d.dateKey === selectedDate) || weekDays[0];
+    const activeItems = getItemsForDay(activeDayInfo);
     const activeTotalMins = activeItems.reduce((acc, curr) => acc + (curr.duration || 0), 0);
 
     return (
       <div className="glass-panel section-panel" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {/* 7-Day Selector Strip (Fit to screen, no 920px pan) */}
+        {/* 7-Day Selector Strip (Fit to screen, live week dates) */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: '4px' }}>
-          {daysOfWeek.map((day) => {
-            const isToday = day === 'Wed';
-            const isSelected = selectedDay === day;
-            const items = getItemsForDay(day);
+          {weekDays.map((dayInfo) => {
+            const isSelected = dayInfo.dateKey === activeDayInfo.dateKey;
+            const items = getItemsForDay(dayInfo);
             const totalHours = (items.reduce((acc, curr) => acc + (curr.duration || 0), 0) / 60).toFixed(0);
 
             return (
               <button
-                key={day}
+                key={dayInfo.dateKey}
                 type="button"
-                onClick={() => setSelectedDay(day)}
+                onClick={() => onSelectDate && onSelectDate(dayInfo.dateKey)}
                 style={{
-                  background: isSelected ? 'var(--color-leaf-primary)' : isToday ? 'var(--color-leaf-light)' : 'var(--bg-surface)',
+                  background: isSelected ? 'var(--color-leaf-primary)' : dayInfo.isToday ? 'var(--color-leaf-light)' : 'var(--bg-surface)',
                   border: isSelected
                     ? '1px solid var(--color-leaf-primary)'
-                    : isToday
+                    : dayInfo.isToday
                     ? '1px solid var(--color-leaf-border)'
                     : '1px solid var(--border-light)',
                   borderRadius: 'var(--radius-sm)',
-                  padding: '8px 2px',
+                  padding: '6px 2px',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
@@ -75,12 +82,13 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
                   color: isSelected ? '#000' : 'var(--text-main)'
                 }}
               >
-                <span style={{ fontSize: '11px', fontWeight: '800' }}>{day}</span>
+                <span style={{ fontSize: '10px', fontWeight: '800' }}>{dayInfo.dayName}</span>
+                <span style={{ fontSize: '11px', fontWeight: '800', fontFamily: 'var(--font-mono)' }}>{dayInfo.dayNumber}</span>
                 <span style={{
                   fontSize: '9px',
                   fontFamily: 'var(--font-mono)',
                   opacity: isSelected ? 0.85 : 0.65,
-                  color: isSelected ? '#000' : isToday ? 'var(--color-leaf-primary)' : 'var(--text-muted)'
+                  color: isSelected ? '#000' : dayInfo.isToday ? 'var(--color-leaf-primary)' : 'var(--text-muted)'
                 }}>
                   {totalHours}h
                 </span>
@@ -92,8 +100,10 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
         {/* Selected Day Summary Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-light)', paddingBottom: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)' }}>{selectedDay} Schedule</span>
-            {selectedDay === 'Wed' && (
+            <span style={{ fontSize: '14px', fontWeight: '800', color: 'var(--text-main)' }}>
+              {activeDayInfo.dayName} {activeDayInfo.dayNumber}
+            </span>
+            {activeDayInfo.isToday && (
               <span style={{ fontSize: '9px', padding: '2px 6px', borderRadius: '3px', background: 'var(--color-leaf-light)', color: 'var(--color-leaf-primary)', fontWeight: '800', fontFamily: 'var(--font-mono)' }}>
                 TODAY
               </span>
@@ -108,7 +118,7 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {activeItems.length === 0 ? (
             <div style={{ padding: '28px 12px', textAlign: 'center', color: 'var(--text-dim)', fontSize: '12px', border: '1px dashed var(--border-light)', borderRadius: 'var(--radius-sm)' }}>
-              Open Margin — No blocks scheduled for {selectedDay}
+              Open Margin — No blocks scheduled for {activeDayInfo.dayName}
             </div>
           ) : (
             activeItems.map((item, idx) => {
@@ -136,6 +146,7 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
                     </div>
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
                       {formatDisplayTime(item.time, timeFormat)}
+                      {item.isAnchor ? ' • Anchor' : ''}
                     </div>
                   </div>
                   <span style={{
@@ -161,23 +172,29 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
       
       {/* 7-Day Header */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(130px, 1fr))', gap: '8px', minWidth: '920px' }}>
-        {daysOfWeek.map((day) => {
-          const isToday = day === 'Wed'; // Active demo day
-          const items = getItemsForDay(day);
+        {weekDays.map((dayInfo) => {
+          const isSelected = dayInfo.dateKey === selectedDate;
+          const items = getItemsForDay(dayInfo);
           const totalMins = items.reduce((acc, curr) => acc + (curr.duration || 0), 0);
 
           return (
             <div
-              key={day}
+              key={dayInfo.dateKey}
+              onClick={() => onSelectDate && onSelectDate(dayInfo.dateKey)}
               style={{
-                background: isToday ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
-                border: isToday ? '2px solid var(--color-leaf-primary)' : '1px solid var(--border-light)',
+                background: dayInfo.isToday || isSelected ? 'var(--bg-surface-elevated)' : 'var(--bg-surface)',
+                border: dayInfo.isToday
+                  ? '2px solid var(--color-leaf-primary)'
+                  : isSelected
+                  ? '1.5px solid var(--color-sun-amber)'
+                  : '1px solid var(--border-light)',
                 borderRadius: 'var(--radius-md)',
                 padding: '10px',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '8px',
-                minHeight: '480px'
+                minHeight: '480px',
+                cursor: 'pointer'
               }}
             >
               {/* Day Header */}
@@ -189,10 +206,10 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
                 borderBottom: '1px solid var(--border-light)'
               }}>
                 <div>
-                  <span style={{ fontSize: '13px', fontWeight: '800', color: isToday ? 'var(--color-leaf-primary)' : 'var(--text-main)' }}>
-                    {day}
+                  <span style={{ fontSize: '13px', fontWeight: '800', color: dayInfo.isToday ? 'var(--color-leaf-primary)' : 'var(--text-main)' }}>
+                    {dayInfo.dayName} {dayInfo.dayNumber}
                   </span>
-                  {isToday && (
+                  {dayInfo.isToday && (
                     <span style={{ fontSize: '9px', marginLeft: '6px', padding: '1px 4px', borderRadius: '3px', background: 'var(--color-leaf-light)', color: 'var(--color-leaf-primary)', fontWeight: '800' }}>
                       TODAY
                     </span>
@@ -211,28 +228,16 @@ export function WeekCalendarView({ schedule, recurringAnchors, timeFormat = '12h
                   </div>
                 ) : (
                   items.map((item, idx) => {
-                    const isFriction = item.type === 'friction';
-                    const isLeak = item.type === 'leak';
-                    const isWork = item.type === 'work';
-
-                    let color = 'var(--color-leaf-primary)';
-                    let bg = 'var(--color-leaf-light)';
-
-                    if (isWork) {
-                      color = 'var(--color-sun-warm)';
-                      bg = 'var(--color-sun-light)';
-                    } else if (isFriction) {
-                      color = 'var(--color-transit-terracotta)';
-                      bg = 'var(--color-transit-bg)';
-                    } else if (isLeak) {
-                      color = 'var(--color-leak-rust)';
-                      bg = 'var(--color-leak-bg)';
-                    }
+                    const { color, bg } = getBlockColors(item.type);
 
                     return (
                       <div
                         key={`${item.id}-${idx}`}
-                        onClick={() => onEditBlock(item)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectDate && onSelectDate(dayInfo.dateKey);
+                          onEditBlock(item);
+                        }}
                         style={{
                           background: bg,
                           borderLeft: `3px solid ${color}`,

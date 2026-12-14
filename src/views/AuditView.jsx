@@ -1,10 +1,14 @@
 // src/views/AuditView.jsx - Dedicated Chrono-Audit & Compounding Leak Simulator View
 
 import React, { useState } from 'react';
-import { Scale, TrendingDown, BookOpen, Award, AlertTriangle, ShieldCheck, CheckCircle2, DollarSign, Clock } from 'lucide-react';
+import { Scale, TrendingDown, BookOpen, Award, ShieldCheck, Clock, CheckCircle2 } from 'lucide-react';
+import { calculateDailyAudit } from '../utils/chronomancyEngine';
 
-export function AuditView({ schedule, user, onResolveOverdraft }) {
-  const [dailyLeakInput, setDailyLeakInput] = useState(35);
+export function AuditView({ schedule = [], user = {}, onResolveOverdraft }) {
+  const audit = calculateDailyAudit(schedule, user);
+  const [dailyLeakInput, setDailyLeakInput] = useState(Math.max(10, audit.leakMinutes || 35));
+
+  const formatHours = (mins) => `${(mins / 60).toFixed(1)}h`;
 
   const leakMinutesMonthly = dailyLeakInput * 30;
   const leakHoursMonthly = (leakMinutesMonthly / 60).toFixed(1);
@@ -45,71 +49,115 @@ export function AuditView({ schedule, user, onResolveOverdraft }) {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px', fontFamily: 'var(--font-mono)' }}>
             
-            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between' }}>
+            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px' }}>
               <span style={{ fontWeight: '700' }}>Total Daily Capacity Endowment:</span>
-              <span style={{ fontWeight: '800', color: 'var(--color-sun-warm)' }}>1,440 min (24.0h)</span>
+              <span style={{ fontWeight: '800', color: 'var(--color-sun-warm)' }}>{audit.dailyCapacity.toLocaleString()} min (24.0h)</span>
             </div>
 
-            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)' }}>
+            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', color: 'var(--text-muted)' }}>
               <span>- Fixed Sleep Envelope:</span>
-              <span>480 min (8.0h)</span>
+              <span>{audit.sleepMinutes} min ({formatHours(audit.sleepMinutes)})</span>
             </div>
 
-            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', color: 'var(--color-transit-terracotta)' }}>
+            {audit.workNetMinutes > 0 && (
+              <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', color: 'var(--color-sun-warm)' }}>
+                <span>- Net Work Shifts:</span>
+                <span>{audit.workNetMinutes} min ({formatHours(audit.workNetMinutes)})</span>
+              </div>
+            )}
+
+            {audit.breakAndRoutineMinutes > 0 && (
+              <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', color: 'var(--text-main)' }}>
+                <span>- Carved Breaks & Routines:</span>
+                <span>{audit.breakAndRoutineMinutes} min ({formatHours(audit.breakAndRoutineMinutes)})</span>
+              </div>
+            )}
+
+            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', color: 'var(--color-transit-terracotta)' }}>
               <span>- Commute & Transit Buffers:</span>
-              <span>90 min (1.5h)</span>
+              <span>{audit.frictionMinutes} min ({formatHours(audit.frictionMinutes)})</span>
             </div>
 
-            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', color: 'var(--color-leaf-primary)' }}>
-              <span>- Academic & Focus Blocks:</span>
-              <span>315 min (5.25h)</span>
+            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', color: 'var(--color-leaf-primary)' }}>
+              <span>- Academic, Project & Cert Focus:</span>
+              <span>{audit.focusMinutes} min ({formatHours(audit.focusMinutes)})</span>
             </div>
 
-            <div className="glass-card" style={{ padding: '12px', display: 'flex', justifyContent: 'space-between', color: 'var(--color-leak-rust)', border: '1px solid var(--color-leak-border)', background: 'var(--color-leak-bg)' }}>
+            <div
+              className="glass-card"
+              style={{
+                padding: '12px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '6px',
+                color: audit.leakMinutes > 0 ? 'var(--color-leak-rust)' : 'var(--color-leaf-primary)',
+                border: audit.leakMinutes > 0 ? '1px solid var(--color-leak-border)' : '1px solid var(--color-leaf-border)',
+                background: audit.leakMinutes > 0 ? 'var(--color-leak-bg)' : 'var(--color-leaf-light)'
+              }}
+            >
               <span style={{ fontWeight: '800' }}>- Unbudgeted Attention Leaks:</span>
-              <span style={{ fontWeight: '800' }}>35 min (Debt)</span>
+              <span style={{ fontWeight: '800' }}>{audit.leakMinutes} min ({audit.leakMinutes > 0 ? 'Debt' : 'Clean'})</span>
             </div>
 
-            <div style={{ borderTop: '2px dashed var(--border-strong)', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', fontWeight: '800', fontSize: '14px' }}>
-              <span>Remaining Free Margin:</span>
-              <span style={{ color: 'var(--color-leaf-primary)' }}>520 min (8.6h)</span>
+            <div style={{ borderTop: '2px dashed var(--border-strong)', paddingTop: '10px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '6px', fontWeight: '800', fontSize: '14px' }}>
+              <span>{audit.overCapacityMinutes > 0 ? 'Capacity Overdraft:' : 'Remaining Free Margin:'}</span>
+              <span style={{ color: audit.overCapacityMinutes > 0 ? 'var(--color-leak-rust)' : 'var(--color-leaf-primary)' }}>
+                {audit.overCapacityMinutes > 0
+                  ? `-${audit.overCapacityMinutes} min (${formatHours(audit.overCapacityMinutes)})`
+                  : `${audit.remainingMargin} min (${formatHours(audit.remainingMargin)})`}
+              </span>
             </div>
           </div>
 
           {/* Overdraft Rebalance Section */}
-          <div className="glass-card" style={{ padding: '16px', background: 'var(--color-leaf-light)', border: '1px solid var(--color-leaf-border)', marginTop: '8px' }}>
-            <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--color-leaf-primary)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <ShieldCheck size={16} color="var(--color-leaf-primary)" />
-              ROLL WITH THE PUNCHES (OVERDRAFT REBALANCE)
-            </h4>
-            <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px' }}>
-              You leaked 35 minutes into unbudgeted scrolling. Select where this debt is deducted from:
-            </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {[
-                'Cut 35m from Personal Project Coding',
-                'Shorten Evening Leisure by 35m',
-                'Wake up 35m earlier tomorrow to balance ledger'
-              ].map(opt => (
-                <button
-                  key={opt}
-                  onClick={() => onResolveOverdraft(opt)}
-                  style={{
-                    background: 'var(--bg-surface)',
-                    border: '1px solid var(--border-strong)',
-                    color: 'var(--text-main)',
-                    padding: '8px 12px',
-                    borderRadius: 'var(--radius-sm)',
-                    fontSize: '11px',
-                    fontWeight: '700',
-                    textAlign: 'left'
-                  }}
-                >
-                  {opt}
-                </button>
-              ))}
+          {audit.leakMinutes > 0 ? (
+            <div className="glass-card" style={{ padding: '16px', background: 'var(--color-leaf-light)', border: '1px solid var(--color-leaf-border)', marginTop: '8px' }}>
+              <h4 style={{ fontSize: '13px', fontWeight: '800', color: 'var(--color-leaf-primary)', marginBottom: '4px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <ShieldCheck size={16} color="var(--color-leaf-primary)" />
+                ROLL WITH THE PUNCHES (OVERDRAFT REBALANCE)
+              </h4>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '12px' }}>
+                You leaked {audit.leakMinutes} minutes into unbudgeted attention bleed. Select where this debt is deducted from:
+              </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                {[
+                  `Cut ${audit.leakMinutes}m from Personal Project Coding`,
+                  `Shorten Evening Leisure by ${audit.leakMinutes}m`,
+                  `Reclaim ${audit.leakMinutes}m from unallocated margin`
+                ].map(opt => (
+                  <button
+                    key={opt}
+                    onClick={() => onResolveOverdraft(opt)}
+                    style={{
+                      background: 'var(--bg-surface)',
+                      border: '1px solid var(--border-strong)',
+                      color: 'var(--text-main)',
+                      padding: '8px 12px',
+                      borderRadius: 'var(--radius-sm)',
+                      fontSize: '11px',
+                      fontWeight: '700',
+                      textAlign: 'left'
+                    }}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div className="glass-card" style={{ padding: '16px', background: 'var(--color-leaf-light)', border: '1px solid var(--color-leaf-border)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <CheckCircle2 size={18} color="var(--color-leaf-primary)" style={{ flexShrink: 0 }} />
+              <div>
+                <div style={{ fontSize: '13px', fontWeight: '800', color: 'var(--color-leaf-primary)' }}>
+                  Clean Run — 0m Overdraft Debt
+                </div>
+                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                  All scheduled blocks on this day are accounted for without attention leaks.
+                </div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column: Compounding Leak Simulator */}

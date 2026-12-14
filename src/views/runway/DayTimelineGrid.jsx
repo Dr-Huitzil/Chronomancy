@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Briefcase, Bus, Coffee, BookOpen, Laptop, Award, AlertOctagon, 
-  Sun, Moon, Footprints, Edit3, Trash2, Utensils, Plus, Clock
+  Sun, Moon, Edit3, Trash2, Utensils, Plus, Clock, CheckCircle2, Circle
 } from 'lucide-react';
 import { timeStringToMinutes, minutesToTimeString, formatDisplayTime } from '../../utils/timeUtils';
 import { getSolarDaylightProgress } from '../../utils/solarLunarUtils';
@@ -11,11 +11,13 @@ import { getSolarDaylightProgress } from '../../utils/solarLunarUtils';
 export function DayTimelineGrid({
   schedule = [],
   timeFormat = '12h',
+  latitude = 37,
+  collidingIds = new Set(),
   isMobile = false,
   onEditBlock,
+  onToggleBlockStatus,
   onDeleteBlock,
-  onAddBlockAtTime,
-  onRebalanceLeak
+  onAddBlockAtTime
 }) {
   const [hoveredSlot, setHoveredSlot] = useState(null);
   const [currentTimeMinutes, setCurrentTimeMinutes] = useState(() => {
@@ -23,18 +25,19 @@ export function DayTimelineGrid({
     return now.getHours() * 60 + now.getMinutes();
   });
 
-  const [solarData, setSolarData] = useState(() => getSolarDaylightProgress(new Date(), timeFormat));
+  const [solarData, setSolarData] = useState(() => getSolarDaylightProgress(new Date(), timeFormat, latitude));
 
   // Keep current time and solar alignment updated
   useEffect(() => {
     const update = () => {
       const now = new Date();
       setCurrentTimeMinutes(now.getHours() * 60 + now.getMinutes());
-      setSolarData(getSolarDaylightProgress(now, timeFormat));
+      setSolarData(getSolarDaylightProgress(now, timeFormat, latitude));
     };
+    update();
     const timer = setInterval(update, 60000);
     return () => clearInterval(timer);
-  }, [timeFormat]);
+  }, [timeFormat, latitude]);
 
   const sunriseMin = solarData.sunriseMinutes || 428;
   const sunsetMin = solarData.sunsetMinutes || 1011;
@@ -456,6 +459,8 @@ export function DayTimelineGrid({
               const isWork = block.type === 'work';
               const hasBreak = block.hasBreak && isWork;
               const isCompact = block.height < 50;
+              const isCompleted = block.status === 'completed';
+              const isColliding = collidingIds.has(block.id);
 
               // Column width calculation for simultaneous blocks
               const colWidth = 100 / (block.totalCols || 1);
@@ -481,13 +486,14 @@ export function DayTimelineGrid({
                     left: `calc(${colLeft}% + ${isMobile ? '4px' : '6px'})`,
                     width: `calc(${colWidth}% - ${isMobile ? '8px' : '12px'})`,
                     background: theme.bg,
-                    border: `1px solid ${theme.border}`,
-                    borderLeft: `${isMobile ? '4px' : '5px'} solid ${theme.border}`,
+                    border: isColliding ? '1.5px solid var(--color-sun-amber)' : `1px solid ${theme.border}`,
+                    borderLeft: `${isMobile ? '4px' : '5px'} solid ${isColliding ? 'var(--color-sun-amber)' : theme.border}`,
                     borderRadius: 'var(--radius-sm)',
                     padding: isCompact ? '3px 8px' : isMobile ? '6px 9px' : '10px 14px',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
+                    opacity: isCompleted ? 0.72 : 1,
                     boxShadow: `0 4px 14px rgba(0, 0, 0, 0.4), 0 0 12px ${theme.glow}`,
                     zIndex: 20,
                     cursor: 'pointer',
@@ -499,13 +505,34 @@ export function DayTimelineGrid({
                   {/* Block Header */}
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
-                      <span style={{ color: theme.border, display: 'flex', alignItems: 'center' }}>
+                      {onToggleBlockStatus && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleBlockStatus(block);
+                          }}
+                          style={{
+                            background: 'transparent',
+                            color: isCompleted ? 'var(--color-leaf-primary)' : 'var(--text-muted)',
+                            padding: 0,
+                            display: 'flex',
+                            alignItems: 'center',
+                            flexShrink: 0
+                          }}
+                          title={isCompleted ? 'Mark Planned' : 'Complete Block'}
+                        >
+                          {isCompleted ? <CheckCircle2 size={14} /> : <Circle size={14} />}
+                        </button>
+                      )}
+                      <span style={{ color: theme.border, display: 'flex', alignItems: 'center', flexShrink: 0 }}>
                         {getBlockIcon(block)}
                       </span>
                       <span style={{
                         fontSize: isCompact ? '12px' : '13px',
                         fontWeight: '800',
-                        color: 'var(--text-main)',
+                        color: isCompleted ? 'var(--text-muted)' : 'var(--text-main)',
+                        textDecoration: isCompleted ? 'line-through' : 'none',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis'
@@ -551,9 +578,7 @@ export function DayTimelineGrid({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (confirm(`Remove block "${block.title}"?`)) {
-                            onDeleteBlock(block.id);
-                          }
+                          onDeleteBlock(block.id);
                         }}
                         style={{
                           background: 'transparent',

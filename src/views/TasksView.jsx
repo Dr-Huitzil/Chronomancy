@@ -6,6 +6,7 @@ import {
   Circle, Clock, Trash2, Edit3, Search, Zap, Check, Compass,
   BookOpen, Award, Laptop, Briefcase, Coffee, GraduationCap
 } from 'lucide-react';
+import { formatDueDateLabel } from '../utils/chronomancyEngine';
 
 export function TasksView({
   tasks = [],
@@ -37,6 +38,7 @@ export function TasksView({
   const [formMinutes, setFormMinutes] = useState(30);
   const [formCategory, setFormCategory] = useState('Academic');
   const [formPriority, setFormPriority] = useState('medium');
+  const [formDueDate, setFormDueDate] = useState('');
   const [formNotes, setFormNotes] = useState('');
 
   const openCreateModal = (stage = 'brainstorm') => {
@@ -46,6 +48,7 @@ export function TasksView({
     setFormMinutes(30);
     setFormCategory('Academic');
     setFormPriority('medium');
+    setFormDueDate('');
     setFormNotes('');
     setIsCreateModalOpen(true);
   };
@@ -57,6 +60,7 @@ export function TasksView({
     setFormMinutes(task.estMinutes || 30);
     setFormCategory(task.category || 'Academic');
     setFormPriority(task.priority || 'medium');
+    setFormDueDate(task.dueDate && /^\d{4}-\d{2}-\d{2}$/.test(task.dueDate) ? task.dueDate : '');
     setFormNotes(task.notes || '');
     setIsCreateModalOpen(true);
   };
@@ -73,6 +77,7 @@ export function TasksView({
         estMinutes: Number(formMinutes),
         category: formCategory,
         priority: formPriority,
+        dueDate: formDueDate || null,
         notes: formNotes.trim(),
         completed: formStage === 'complete'
       });
@@ -85,7 +90,7 @@ export function TasksView({
         category: formCategory,
         priority: formPriority,
         notes: formNotes.trim(),
-        dueDate: null,
+        dueDate: formDueDate || null,
         completed: formStage === 'complete',
         completedAt: formStage === 'complete' ? 'Just now' : null,
         linkedBlockId: null
@@ -140,10 +145,10 @@ export function TasksView({
     }
   ];
 
-  // Metrics summary
+  // Metrics summary (exclude partner-owned tasks from personal runway demand)
   const totalTasks = tasks.length;
   const brainstormCount = tasks.filter(t => t.stage === 'brainstorm').length;
-  const plannedMinutes = tasks.filter(t => t.stage === 'planned').reduce((acc, t) => acc + (t.estMinutes || 0), 0);
+  const plannedMinutes = tasks.filter(t => t.stage === 'planned' && t.owner !== 'Partner').reduce((acc, t) => acc + (t.estMinutes || 0), 0);
   const completedCount = tasks.filter(t => t.stage === 'complete' || t.completed).length;
 
   const filteredCourses = academics.filter(course => {
@@ -159,7 +164,8 @@ export function TasksView({
       estMinutes: assn.estMinutes || 60,
       category: 'Academic',
       priority: 'high',
-      notes: `Due ${assn.dueDate} (${course.owner})`,
+      owner: course.owner || 'Huitzil',
+      notes: `Due ${formatDueDateLabel(assn.dueDate)} (${course.owner})`,
       dueDate: assn.dueDate,
       completed: false,
       completedAt: null,
@@ -604,6 +610,21 @@ export function TasksView({
                         {task.notes && (
                           <div style={{ fontSize: '10px', color: 'var(--text-muted)', lineHeight: 1.3, maxHeight: '36px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {task.notes}
+                          </div>
+                        )}
+
+                        {(task.dueDate || task.owner === 'Partner') && (
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '9px', fontFamily: 'var(--font-mono)' }}>
+                            {task.dueDate && (
+                              <span style={{ color: 'var(--color-sun-warm)', background: 'var(--color-sun-light)', padding: '1px 5px', borderRadius: '3px', fontWeight: '700' }}>
+                                Due: {formatDueDateLabel(task.dueDate)}
+                              </span>
+                            )}
+                            {task.owner === 'Partner' && (
+                              <span style={{ color: 'var(--color-transit-terracotta)', background: 'var(--color-transit-bg)', padding: '1px 5px', borderRadius: '3px', fontWeight: '700' }}>
+                                Shared: Partner
+                              </span>
+                            )}
                           </div>
                         )}
 
@@ -1121,7 +1142,7 @@ export function TasksView({
                             {assn.title}
                           </div>
                           <div style={{ fontSize: '10px', color: 'var(--text-muted)', marginTop: '2px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-                            <span>Due: {assn.dueDate}</span>
+                            <span>Due: {formatDueDateLabel(assn.dueDate)}</span>
                             <span>•</span>
                             <span>Est: {assn.estMinutes}m ({assn.loggedMinutes}m logged)</span>
                           </div>
@@ -1398,6 +1419,28 @@ export function TasksView({
                     ))}
                   </div>
                 </div>
+              </div>
+
+              {/* Due Date (ISO YYYY-MM-DD for Calendar Sync) */}
+              <div>
+                <label style={{ display: 'block', fontSize: '10px', color: 'var(--text-muted)', fontFamily: 'var(--font-mono)', textTransform: 'uppercase', marginBottom: '4px' }}>
+                  Target Due Date (Syncs with Week & Month)
+                </label>
+                <input
+                  type="date"
+                  value={formDueDate}
+                  onChange={(e) => setFormDueDate(e.target.value)}
+                  style={{
+                    width: '100%',
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--border-strong)',
+                    borderRadius: 'var(--radius-sm)',
+                    padding: '8px 10px',
+                    color: 'var(--text-main)',
+                    fontSize: '12px',
+                    fontFamily: 'var(--font-mono)'
+                  }}
+                />
               </div>
 
               {/* Notes */}

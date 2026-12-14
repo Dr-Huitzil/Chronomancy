@@ -1,10 +1,10 @@
 // src/components/WeeklyAnchorMatrix.jsx - Visual 7-Day Weekly Anchor Timetable with Time Formatting
 
 import React, { useState } from 'react';
-import { Calendar, Clock, Briefcase, Bus, Coffee, CheckCircle2, Plus, Edit3 } from 'lucide-react';
+import { Calendar, Briefcase, Bus, Coffee, Plus, Edit3, Trash2 } from 'lucide-react';
 import { formatDisplayTime } from '../utils/timeUtils';
 
-export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onApplyToToday, onEditAnchor, onAddAnchor }) {
+export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onEditAnchor, onAddAnchor, onDeleteAnchor }) {
   const daysOfWeek = [
     { key: 'Mon', label: 'Monday' },
     { key: 'Tue', label: 'Tuesday' },
@@ -63,42 +63,35 @@ export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onApplyToToday
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <span style={{
+            fontSize: '10px',
+            fontFamily: 'var(--font-mono)',
+            fontWeight: '700',
+            color: 'var(--color-leaf-primary)',
+            background: 'var(--color-leaf-light)',
+            border: '1px solid var(--color-leaf-border)',
+            padding: '5px 10px',
+            borderRadius: 'var(--radius-sm)'
+          }}>
+            Auto-Projected by Weekday
+          </span>
           <button
             onClick={onAddAnchor}
             style={{
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-strong)',
-              color: 'var(--text-main)',
-              padding: '6px 12px',
-              borderRadius: 'var(--radius-sm)',
-              fontSize: '11px',
-              fontWeight: '700',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px'
-            }}
-          >
-            <Plus size={13} />
-            New Anchor
-          </button>
-
-          <button
-            onClick={onApplyToToday}
-            style={{
               background: 'var(--color-leaf-primary)',
               color: '#000',
-              padding: '6px 14px',
+              padding: '6px 12px',
               borderRadius: 'var(--radius-sm)',
               fontSize: '11px',
               fontWeight: '800',
               display: 'flex',
               alignItems: 'center',
-              gap: '6px'
+              gap: '4px'
             }}
           >
-            <CheckCircle2 size={13} strokeWidth={2.5} />
-            Populate Today with Anchors
+            <Plus size={13} strokeWidth={2.5} />
+            New Anchor
           </button>
         </div>
       </div>
@@ -274,6 +267,23 @@ export function WeeklyAnchorMatrix({ anchors, timeFormat = '12h', onApplyToToday
                   >
                     <Edit3 size={14} />
                   </button>
+
+                  {onDeleteAnchor && (
+                    <button
+                      onClick={() => onDeleteAnchor(anchor.id)}
+                      style={{
+                        background: 'transparent',
+                        color: 'var(--text-dim)',
+                        padding: '5px',
+                        borderRadius: 'var(--radius-sm)',
+                        display: 'flex',
+                        alignItems: 'center'
+                      }}
+                      title="Delete Anchor Template"
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  )}
                 </div>
               </div>
             );

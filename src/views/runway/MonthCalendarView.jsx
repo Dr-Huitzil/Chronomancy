@@ -1,11 +1,22 @@
 // src/views/runway/MonthCalendarView.jsx - Google Calendar-style Proportional Month Horizon View (No Emojis)
 
 import React, { useState } from 'react';
-import { Calendar, ChevronLeft, ChevronRight, GraduationCap, Award, Briefcase, Clock } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { getDateKey, getEffectiveScheduleForDate } from '../../utils/chronomancyEngine';
 
-export function MonthCalendarView({ academics = [], certifications = [], isMobile = false }) {
-  const [viewDate, setViewDate] = useState(new Date(2026, 10, 1)); // November 2026
-  const [selectedDay, setSelectedDay] = useState(22);
+export function MonthCalendarView({
+  academics = [],
+  certifications = [],
+  tasks = [],
+  schedulesByDate = {},
+  dismissedAnchorsByDate = {},
+  recurringAnchors = [],
+  onSelectDateAndOpenDay,
+  isMobile = false
+}) {
+  const now = new Date();
+  const [viewDate, setViewDate] = useState(new Date(now.getFullYear(), now.getMonth(), 1));
+  const [selectedDay, setSelectedDay] = useState(now.getDate());
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -15,45 +26,91 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  // Calendar grid calculations
-  const firstDayOfWeek = new Date(year, month, 1).getDay(); // 0 = Sun, 1 = Mon ...
+  const firstDayOfWeek = new Date(year, month, 1).getDay();
   const daysInCurrentMonth = new Date(year, month + 1, 0).getDate();
   const daysInPrevMonth = new Date(year, month, 0).getDate();
 
   const prevMonth = () => {
     setViewDate(new Date(year, month - 1, 1));
+    setSelectedDay(1);
   };
 
   const nextMonth = () => {
     setViewDate(new Date(year, month + 1, 1));
+    setSelectedDay(1);
   };
 
-  // Academic and cert milestones mapped to day numbers
-  const eventsByDay = {
-    6: [
-      { id: 'e1', title: 'CS 301 PS 4 Due', type: 'academic', color: 'var(--color-leaf-primary)', bg: 'var(--color-leaf-light)' }
-    ],
-    12: [
-      { id: 'e2', title: 'STAT 200 Midterm', type: 'academic', color: 'var(--color-transit-terracotta)', bg: 'var(--color-transit-bg)' }
-    ],
-    18: [
-      { id: 'e3', title: 'AWS Arch Module Review', type: 'cert', color: 'var(--color-sun-warm)', bg: 'var(--color-sun-light)' }
-    ],
-    22: [
-      { id: 'e4', title: 'Today: 8.0h Work + CS PS4 Study', type: 'active', color: 'var(--color-leaf-primary)', bg: 'var(--color-leaf-light)' }
-    ],
-    24: [
-      { id: 'e5', title: 'CS 301 Lab 3 Due', type: 'academic', color: 'var(--color-leaf-primary)', bg: 'var(--color-leaf-light)' }
-    ],
-    29: [
-      { id: 'e6', title: 'STAT 200 R-Regression', type: 'academic', color: 'var(--color-transit-terracotta)', bg: 'var(--color-transit-bg)' }
-    ]
-  };
+  // Build real events per day from effective schedules, ISO due dates on tasks/academics, and cert targets
+  const eventsByDay = {};
+
+  for (let d = 1; d <= daysInCurrentMonth; d++) {
+    const cellDate = new Date(year, month, d, 12, 0, 0);
+    const cellKey = getDateKey(cellDate);
+    const dayEvents = [];
+
+    const dayBlocks = getEffectiveScheduleForDate(
+      cellKey,
+      schedulesByDate,
+      recurringAnchors,
+      dismissedAnchorsByDate
+    );
+
+    dayBlocks.forEach((b) => {
+      dayEvents.push({
+        id: `blk-${b.id}`,
+        title: `${b.title} (${b.duration}m)`,
+        color: b.type === 'work' ? 'var(--color-sun-warm)' : b.type === 'leak' ? 'var(--color-leak-rust)' : 'var(--color-leaf-primary)',
+        bg: b.type === 'work' ? 'var(--color-sun-light)' : b.type === 'leak' ? 'var(--color-leak-bg)' : 'var(--color-leaf-light)'
+      });
+    });
+
+    // Plot tasks with matching YYYY-MM-DD dueDate
+    tasks.forEach(t => {
+      if (t.dueDate === cellKey && !t.completed) {
+        dayEvents.push({
+          id: `task-${t.id}`,
+          title: `Due: ${t.title}`,
+          color: 'var(--color-sun-amber)',
+          bg: 'var(--color-sun-light)'
+        });
+      }
+    });
+
+    // Plot academic assignments with matching YYYY-MM-DD dueDate
+    academics.forEach(course => {
+      (course.assignments || []).forEach(assn => {
+        if (assn.dueDate === cellKey && !assn.completed) {
+          dayEvents.push({
+            id: `assn-${assn.id}`,
+            title: `${course.code}: ${assn.title}`,
+            color: course.color || 'var(--color-leaf-primary)',
+            bg: 'var(--color-leaf-light)'
+          });
+        }
+      });
+    });
+
+    const monthNameLower = monthNames[month].toLowerCase();
+    certifications.forEach(cert => {
+      const target = (cert.targetExamDate || '').toLowerCase();
+      if (target.includes(monthNameLower) && new RegExp(`\\b${d}\\b`).test(target)) {
+        dayEvents.push({
+          id: `cert-${cert.id}`,
+          title: `Exam Target: ${cert.title}`,
+          color: 'var(--color-sun-amber)',
+          bg: 'var(--color-sun-light)'
+        });
+      }
+    });
+
+    if (dayEvents.length > 0) {
+      eventsByDay[d] = dayEvents;
+    }
+  }
 
   // Build grid cells (pre-padding + active days + post-padding to 35 or 42 cells)
   const cells = [];
 
-  // Previous month trailing days
   for (let i = firstDayOfWeek - 1; i >= 0; i--) {
     cells.push({
       day: daysInPrevMonth - i,
@@ -62,18 +119,18 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
     });
   }
 
-  // Current month days
   for (let d = 1; d <= daysInCurrentMonth; d++) {
+    const isToday = d === now.getDate() && month === now.getMonth() && year === now.getFullYear();
     cells.push({
       day: d,
       isCurrentMonth: true,
-      isToday: d === 22 && month === 10 && year === 2026,
+      isToday,
       events: eventsByDay[d] || []
     });
   }
 
-  // Next month leading days to complete the 35 or 42 cell grid
-  const remainingCells = 35 - cells.length > 0 ? 35 - cells.length : 42 - cells.length;
+  const totalCells = cells.length <= 35 ? 35 : 42;
+  const remainingCells = totalCells - cells.length;
   for (let d = 1; d <= remainingCells; d++) {
     cells.push({
       day: d,
@@ -81,6 +138,12 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
       isNext: true
     });
   }
+
+  const handleTodayClick = () => {
+    const t = new Date();
+    setViewDate(new Date(t.getFullYear(), t.getMonth(), 1));
+    setSelectedDay(t.getDate());
+  };
 
   return (
     <div className="glass-panel section-panel" style={{ padding: isMobile ? '14px' : '20px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
@@ -94,17 +157,14 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
           </h3>
           {!isMobile && (
             <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
-              Monthly macro horizon: semester deadlines, exam countdowns & certification targets
+              Monthly macro horizon: live scheduled weaves, recurring anchors & certification milestones ({academics.length} active courses)
             </p>
           )}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <button
-            onClick={() => {
-              setViewDate(new Date(2026, 10, 1));
-              setSelectedDay(22);
-            }}
+            onClick={handleTodayClick}
             style={{
               background: 'var(--bg-surface)',
               border: '1px solid var(--border-light)',
@@ -240,7 +300,7 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
               <span style={{ fontSize: '12px', fontWeight: '800', fontFamily: 'var(--font-mono)', color: 'var(--text-main)' }}>
                 {monthNames[month].toUpperCase()} {selectedDay}, {year}
               </span>
-              {selectedDay === 22 && month === 10 && year === 2026 && (
+              {selectedDay === now.getDate() && month === now.getMonth() && year === now.getFullYear() && (
                 <span style={{ fontSize: '9px', background: 'var(--color-leaf-primary)', color: '#000', padding: '1px 6px', borderRadius: '3px', fontWeight: '800', fontFamily: 'var(--font-mono)' }}>
                   TODAY
                 </span>
@@ -249,7 +309,7 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
 
             {(eventsByDay[selectedDay] || []).length === 0 ? (
               <div style={{ fontSize: '11px', color: 'var(--text-dim)', fontStyle: 'italic' }}>
-                No milestone deadlines logged for this date.
+                No blocks or milestones logged for this date.
               </div>
             ) : (
               (eventsByDay[selectedDay] || []).map(ev => (
@@ -268,6 +328,25 @@ export function MonthCalendarView({ academics = [], certifications = [], isMobil
                   {ev.title}
                 </div>
               ))
+            )}
+
+            {onSelectDateAndOpenDay && (
+              <button
+                type="button"
+                onClick={() => onSelectDateAndOpenDay(getDateKey(new Date(year, month, selectedDay, 12, 0, 0)))}
+                style={{
+                  alignSelf: 'flex-start',
+                  background: 'var(--color-leaf-light)',
+                  border: '1px solid var(--color-leaf-border)',
+                  color: 'var(--color-leaf-primary)',
+                  padding: '6px 10px',
+                  borderRadius: '4px',
+                  fontSize: '11px',
+                  fontWeight: '800'
+                }}
+              >
+                Open Day Runway
+              </button>
             )}
           </div>
         </div>

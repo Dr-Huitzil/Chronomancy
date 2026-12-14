@@ -6,7 +6,8 @@ export const initialData = {
     partnerName: "Partner",
     dailyCapacityMinutes: 1440,
     wakingMinutesTarget: 960, // 16 hours waking, 8 hours sleep
-    sleepMinutesBudget: 480
+    sleepMinutesBudget: 480,
+    latitude: 37
   },
   
   // 1. Recurring Anchors (Fixed Temporal Expenses with Embedded Lunch Deductions)
@@ -61,8 +62,8 @@ export const initialData = {
       owner: "Huitzil",
       color: "#2ea890",
       assignments: [
-        { id: "a-1", title: "Problem Set 4: Dynamic Programming", dueDate: "Friday, 11:59 PM", estMinutes: 180, loggedMinutes: 90, completed: false },
-        { id: "a-2", title: "Lab 3: Cache Simulation", dueDate: "Next Tuesday", estMinutes: 120, loggedMinutes: 0, completed: false }
+        { id: "a-1", title: "Problem Set 4: Dynamic Programming", dueDate: "2026-12-18", estMinutes: 180, loggedMinutes: 90, completed: false },
+        { id: "a-2", title: "Lab 3: Cache Simulation", dueDate: "2026-12-22", estMinutes: 120, loggedMinutes: 0, completed: false }
       ]
     },
     {
@@ -72,8 +73,8 @@ export const initialData = {
       owner: "Partner",
       color: "#d48344",
       assignments: [
-        { id: "a-3", title: "Midterm Exam Review Quiz", dueDate: "Thursday, 5:00 PM", estMinutes: 150, loggedMinutes: 60, completed: false },
-        { id: "a-4", title: "R-Studio Regression Analysis", dueDate: "Sunday, 11:59 PM", estMinutes: 180, loggedMinutes: 0, completed: false }
+        { id: "a-3", title: "Midterm Exam Review Quiz", dueDate: "2026-12-17", estMinutes: 150, loggedMinutes: 60, completed: false },
+        { id: "a-4", title: "R-Studio Regression Analysis", dueDate: "2026-12-20", estMinutes: 180, loggedMinutes: 0, completed: false }
       ]
     }
   ],
@@ -183,7 +184,7 @@ export const initialData = {
       estMinutes: 90,
       category: "Academic",
       priority: "high",
-      dueDate: "Friday 11:59 PM",
+      dueDate: "2026-12-18",
       completed: false,
       completedAt: null,
       linkedBlockId: "s-5",
@@ -196,7 +197,7 @@ export const initialData = {
       estMinutes: 60,
       category: "Certification",
       priority: "high",
-      dueDate: "Sunday",
+      dueDate: "2026-12-20",
       completed: false,
       completedAt: null,
       linkedBlockId: "s-7",
@@ -235,7 +236,7 @@ export const initialData = {
       estMinutes: 60,
       category: "Academic",
       priority: "medium",
-      dueDate: "Sunday",
+      dueDate: "2026-12-20",
       completed: false,
       completedAt: null,
       linkedBlockId: null,
@@ -248,7 +249,7 @@ export const initialData = {
       estMinutes: 480,
       category: "Work",
       priority: "high",
-      dueDate: "Today",
+      dueDate: "2026-12-13",
       completed: false,
       completedAt: null,
       linkedBlockId: "s-3",
@@ -261,7 +262,7 @@ export const initialData = {
       estMinutes: 30,
       category: "Life",
       priority: "medium",
-      dueDate: "Today 06:30 AM",
+      dueDate: "2026-12-13",
       completed: true,
       completedAt: "07:00 AM",
       linkedBlockId: "s-1",
@@ -274,7 +275,7 @@ export const initialData = {
       estMinutes: 25,
       category: "Life",
       priority: "low",
-      dueDate: "Yesterday",
+      dueDate: "2026-12-12",
       completed: true,
       completedAt: "Yesterday 18:40",
       linkedBlockId: null,

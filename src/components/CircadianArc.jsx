@@ -4,22 +4,22 @@ import React, { useState, useEffect } from 'react';
 import { Sun, Moon, Compass, Globe, Sparkles } from 'lucide-react';
 import { getTimezoneInfo, getSolarDaylightProgress, calculateMoonPhase } from '../utils/solarLunarUtils';
 
-export function CircadianArc({ timeFormat = '12h' }) {
-  const [solarData, setSolarData] = useState(() => getSolarDaylightProgress(new Date(), timeFormat));
+export function CircadianArc({ timeFormat = '12h', latitude = 37 }) {
+  const [solarData, setSolarData] = useState(() => getSolarDaylightProgress(new Date(), timeFormat, latitude));
   const [lunarData, setLunarData] = useState(() => calculateMoonPhase());
   const [tzInfo, setTzInfo] = useState(() => getTimezoneInfo());
 
   // Periodically refresh solar & lunar alignment
   useEffect(() => {
     const update = () => {
-      setSolarData(getSolarDaylightProgress(new Date(), timeFormat));
+      setSolarData(getSolarDaylightProgress(new Date(), timeFormat, latitude));
       setLunarData(calculateMoonPhase());
       setTzInfo(getTimezoneInfo());
     };
     update();
     const timer = setInterval(update, 60000);
     return () => clearInterval(timer);
-  }, [timeFormat]);
+  }, [timeFormat, latitude]);
 
   // Renders a geometric SVG representation of the actual lunar phase
   const renderMoonSvg = () => {

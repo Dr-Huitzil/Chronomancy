@@ -25,16 +25,18 @@ export function getTimezoneInfo() {
 }
 
 /**
- * Calculates estimated solar daylight progression for the current date
+ * Calculates estimated solar daylight progression for the current date and latitude
  */
-export function getSolarDaylightProgress(now = new Date(), timeFormat = '12h') {
+export function getSolarDaylightProgress(now = new Date(), timeFormat = '12h', latitude = 37) {
   const dayOfYear = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 1000 / 60 / 60 / 24);
-  
-  // Approximate sunrise / sunset model for ~36° - 38° N latitude (California / Temperate US)
-  // Winter solstice: ~07:15 sunrise, 16:55 sunset (~9.6h)
-  // Summer solstice: ~05:45 sunrise, 20:30 sunset (~14.7h)
-  const solarAngle = ((dayOfYear - 172) / 365) * 2 * Math.PI;
-  const daylightHours = 12 + 2.6 * Math.cos(solarAngle);
+  const clampedLat = Math.max(-65, Math.min(65, Number(latitude) || 0));
+  const latRad = (clampedLat * Math.PI) / 180;
+
+  // Solar declination approximation (~23.44 deg axial tilt)
+  const declRad = (23.44 * Math.PI / 180) * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
+  const cosHourAngle = Math.max(-0.98, Math.min(0.98, -Math.tan(latRad) * Math.tan(declRad)));
+  const daylightHours = (2 * Math.acos(cosHourAngle) / Math.PI) * 12;
+
   const sunriseDec = 12 - daylightHours / 2;
   const sunsetDec = 12 + daylightHours / 2;
 
